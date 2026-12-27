@@ -47,3 +47,11 @@
 - `id`: Bandingkan secara luring pajak datar BIR 8% di Filipina melawan pajak progresif (40% OSD atau rinci) ditambah pajak persentase 3%.
 - `vi`: So sánh ngoại tuyến thuế khoán BIR 8% tại Philippines với thuế lũy tiến (40% OSD hoặc chi phí thực) cộng 3% thuế phần trăm.
 - `th`: เปรียบเทียบภาษีเงินได้คงที่ BIR 8% ของฟิลิปปินส์กับภาษีอัตราก้าวหน้า (หักเหมา 40% OSD) บวกภาษี 3% แบบออฟไลน์
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T13:59:53.869Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/ph-bir-8pct（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/ph-bir-8pct/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs ph-bir-8pct --sync --queue` 投遞至 `webApps` 待合批收錄。
