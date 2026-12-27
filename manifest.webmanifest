@@ -1,12 +1,12 @@
 {
-  "name": "ph-bir-8pct",
-  "short_name": "ph-bir-8pct",
+  "name": "PH BIR 8% vs Graduated Tax",
+  "short_name": "PH BIR 8%",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f6f4ee",
+  "theme_color": "#f6f4ee",
   "icons": [
     {
       "src": "./icons/app-192.png",

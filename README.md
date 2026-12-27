@@ -1,45 +1,39 @@
-# ph-bir-8pct
+# PH BIR 8% vs Graduated Tax
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+A fast, offline-first tax comparison calculator for Philippine freelancers, professionals, and sole proprietors (`data-region="PH"`).
 
-## Page views
+Compare the **BIR 8% Flat Income Tax Rate** (on gross receipts > PHP 250,000 and ≤ PHP 3,000,000) side-by-side against **Graduated Income Tax** (TRAIN Law brackets with 40% OSD or Itemized Expenses) **+ 3% Percentage Tax** (Sec. 116).
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/ph-bir-8pct/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+## Features
 
-## Updates and offline use
+- **Exact Integer Centavo Math**: Computes all PHP figures in integer centavos with zero rounding drift.
+- **Instant Side-by-Side Verdict**: Shows winning regime, annual savings, effective tax rate, net take-home, and the exact itemized expense break-even point.
+- **PHP 3,000,000 VAT Cap Tracker**: Visual meter and automatic switchover warning when gross receipts exceed ₱3M.
+- **Taxpayer & Credit Options**: Supports Purely Self-Employed (₱250k exempt) vs Mixed-Income Earner, plus Creditable Withholding Tax (Form 2307) credits.
+- **A4 Print Worksheet & Privacy-Safe Share**: Built-in `@media print` A4 worksheet and `#fragment` parameter sharing without uploading any financial data.
+- **100% Local & Offline PWA**: Works offline with Service Worker caching and downloadable standalone `offline.html`.
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
+## Legal Basis (Philippines · Tax Year 2025–2026)
 
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
+- NIRC Sec. 24(A)(2)(b) — 8% flat income tax option (TRAIN Law RA 10963)
+- NIRC Sec. 34(L) — 40% Optional Standard Deduction (OSD)
+- NIRC Sec. 116 — 3% Percentage Tax & Ease of Paying Taxes (EOPT Act RA 11976)
 
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
+> Disclaimer: For estimation and comparison only — not official tax or legal advice. Always verify with the Philippine Bureau of Internal Revenue (BIR) or a licensed CPA.
 
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
+## Public Directory
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
+Browse more offline tools at [TaiOne Web Apps](https://peterkuo.github.io/webApps/).
 
-## Version history
+## Development & Verification
 
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
-
-## Development
-
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
-
-```sh
+```powershell
 node tools/prepare-preview.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs
+node ../webapp-kit/tools/stability-lint.mjs . --strict
+node ../webapp-kit/tools/stability-smoke.mjs .
 ```
 
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
+## License
 
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
-
-## Author and license
-
-I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
-
-[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)
+MIT License — see [LICENSE](LICENSE).

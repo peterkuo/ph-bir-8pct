@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="PH">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ph-bir-8pct — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="description" content="Compare Philippine BIR 8% flat income tax vs Graduated Income Tax (40% OSD or Itemized) + 3% Percentage Tax for freelancers and sole proprietors. 100% offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ph-bir-8pct">
-  <meta property="og:description" content="ph-bir-8pct — a simple offline counter for phones, tablets and desktops.">
-  <title>ph-bir-8pct</title>
+  <meta property="og:title" content="PH BIR 8% vs Graduated Tax">
+  <meta property="og:description" content="Philippines freelancer &amp; sole-proprietor tax comparison: 8% flat tax (PHP 250k exempt, up to PHP 3M) vs Graduated Tax + 3% Percentage Tax.">
+  <title>PH BIR 8% vs Graduated Tax</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,29 +25,257 @@
   <!-- /web:head -->
 </head>
 <body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <span>An unexpected error occurred. Your local inputs are safe.</span>
+    <button id="fatalRecoverBtn" type="button">Reset &amp; reload</button>
+  </div>
+
   <main>
-    <header>
-      <strong dir="ltr">ph-bir-8pct</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="app-header">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">PH BIR 8% vs Graduated Tax</strong>
+          <span class="region-badge" data-text="regionBadge">PH · BIR</span>
+        </div>
+        <small class="ver-line" dir="ltr">
+          <span id="version"></span>
+          <span>· Beta</span>
+          <span class="byline">by TaiOne</span>
+        </small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="law-warn-banner" role="status" hidden>
+      <svg class="warn-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3L2 20h20L12 3z"/>
+        <path d="M12 9v5"/>
+        <circle cx="12" cy="17.2" r="0.8"/>
+      </svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <header class="print-only-header">
+      <h1 data-text="printHeading">PH BIR 8% vs Graduated Income Tax Comparison Worksheet</h1>
+      <p data-text="printSub">Philippines · Tax Year 2025–2026 (TRAIN Law RA 10963 / EOPT RA 11976) · Local Offline Calculation</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Calculator views">
+      <button id="tabCompare" type="button" role="tab" aria-selected="true" aria-controls="panelCompare" data-text="tabCompare">Compare</button>
+      <button id="tabDetails" type="button" role="tab" aria-selected="false" aria-controls="panelDetails" data-text="tabDetails">Schedule &amp; Forms</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCompare" class="panel panel-inputs is-active" aria-labelledby="tabCompare">
+        <div class="card input-card">
+          <div class="field-grid">
+            <label for="grossInput" class="field-label" data-text="grossLabel">Gross Annual Receipts (PHP)</label>
+            <div class="currency-box">
+              <span class="currency-prefix" aria-hidden="true">₱</span>
+              <input id="grossInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="1,200,000" aria-describedby="grossHint">
+            </div>
+            <small id="grossHint" class="field-hint" data-text="grossHint">Total annual sales/professional fees before expenses</small>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Quick gross amounts">
+            <button type="button" class="preset-btn" data-preset="300000">₱300k</button>
+            <button type="button" class="preset-btn" data-preset="600000">₱600k</button>
+            <button type="button" class="preset-btn" data-preset="1200000">₱1.2M</button>
+            <button type="button" class="preset-btn" data-preset="2400000">₱2.4M</button>
+            <button type="button" class="preset-btn" data-preset="3000000">₱3.0M</button>
+          </div>
+
+          <div class="field-grid">
+            <span class="field-label" data-text="deductionLabel">Graduated Tax Deduction Basis</span>
+            <div class="seg-row" role="group" aria-label="Deduction basis">
+              <button id="modeOsdBtn" type="button" class="seg-btn" aria-pressed="true" data-text="modeOsd">40% OSD (No receipts)</button>
+              <button id="modeItemizedBtn" type="button" class="seg-btn" aria-pressed="false" data-text="modeItemized">Itemized Expenses</button>
+            </div>
+          </div>
+
+          <div id="itemizedBox" class="itemized-box" hidden>
+            <div class="field-grid">
+              <label for="expensesInput" class="field-label" data-text="expensesLabel">Annual Business Expenses (PHP)</label>
+              <div class="currency-box">
+                <span class="currency-prefix" aria-hidden="true">₱</span>
+                <input id="expensesInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" placeholder="0" aria-describedby="expensesHint">
+              </div>
+              <small id="expensesHint" class="field-hint" data-text="expensesHint">Documented deductible operating expenses (excl. 3% PT)</small>
+            </div>
+            <label class="check-row">
+              <input id="deductPtCheck" type="checkbox" checked>
+              <span data-text="deductPtLabel">Deduct 3% Percentage Tax under Itemized Expenses</span>
+            </label>
+          </div>
+
+          <details id="advancedOptions" class="adv-details">
+            <summary data-text="optionsSummary">Taxpayer type &amp; withholding (optional)</summary>
+            <div class="adv-body">
+              <div class="field-grid">
+                <span class="field-label" data-text="taxpayerLabel">Taxpayer classification</span>
+                <div class="seg-row" role="group" aria-label="Taxpayer classification">
+                  <button id="typePureBtn" type="button" class="seg-btn" aria-pressed="true" data-text="typePure">Purely Self-Employed (₱250k exempt)</button>
+                  <button id="typeMixedBtn" type="button" class="seg-btn" aria-pressed="false" data-text="typeMixed">Mixed-Income Earner (No ₱250k ded.)</button>
+                </div>
+              </div>
+              <div class="field-grid">
+                <label for="cwtInput" class="field-label" data-text="cwtLabel">Creditable Withholding Tax — Form 2307 (PHP)</label>
+                <div class="currency-box">
+                  <span class="currency-prefix" aria-hidden="true">₱</span>
+                  <input id="cwtInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" placeholder="0" aria-describedby="cwtHint">
+                </div>
+                <small id="cwtHint" class="field-hint" data-text="cwtHint">Optional: tax already withheld by clients (reduces cash due)</small>
+              </div>
+            </div>
+          </details>
+
+          <div class="util-row">
+            <button id="sampleBtn" type="button" class="btn-subtle" data-text="sampleBtn">Load Sample</button>
+            <button id="resetBtn" type="button" class="btn-subtle" data-text="resetBtn">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelVerdict" class="panel panel-verdict is-active">
+        <div id="verdictCard" class="card verdict-card">
+          <div class="verdict-top">
+            <span id="verdictTag" class="verdict-pill">8% Flat Wins</span>
+            <span id="grossEcho" class="gross-echo tabular" dir="ltr">Gross: ₱1,200,000.00</span>
+          </div>
+          <output id="verdictMain" class="verdict-headline tabular" aria-live="polite"></output>
+          <p id="breakEvenNote" class="breakeven-note"></p>
+
+          <div class="compare-cards">
+            <div id="cardFlat" class="regime-card is-winner">
+              <div class="regime-head">
+                <strong data-text="card8Title">Option A · 8% Flat Tax</strong>
+                <small data-text="card8Sub">Replaces Income Tax &amp; 3% PT</small>
+              </div>
+              <dl class="regime-metrics tabular">
+                <div>
+                  <dt data-text="rowTotalTax">Total Tax</dt>
+                  <dd id="flatTotalTax" class="metric-primary" dir="ltr">₱76,000.00</dd>
+                </div>
+                <div>
+                  <dt data-text="rowEffRate">Effective Rate</dt>
+                  <dd id="flatEffRate" dir="ltr">6.33%</dd>
+                </div>
+                <div>
+                  <dt data-text="rowNetKeep">Net After Tax</dt>
+                  <dd id="flatNetKeep" dir="ltr">₱1,124,000.00</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div id="cardGrad" class="regime-card">
+              <div class="regime-head">
+                <strong data-text="cardGradTitle">Option B · Graduated + 3% PT</strong>
+                <small id="cardGradSub" data-text="cardGradSubOsd">TRAIN brackets (40% OSD) + 3% Sec. 116</small>
+              </div>
+              <dl class="regime-metrics tabular">
+                <div>
+                  <dt data-text="rowTotalTax">Total Tax</dt>
+                  <dd id="gradTotalTax" class="metric-primary" dir="ltr">₱122,500.00</dd>
+                </div>
+                <div>
+                  <dt data-text="rowEffRate">Effective Rate</dt>
+                  <dd id="gradEffRate" dir="ltr">10.21%</dd>
+                </div>
+                <div>
+                  <dt data-text="rowNetKeep">Net After Tax</dt>
+                  <dd id="gradNetKeep" dir="ltr">₱1,077,500.00</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="shareBtn" type="button" class="btn-primary" data-role="share">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
+              </svg>
+              <span data-text="shareBtn">Share</span>
+            </button>
+            <button id="copyBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span data-text="copyBtn">Copy Summary</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9V3h12v6"/>
+                <rect x="4" y="9" width="16" height="8" rx="2"/>
+                <path d="M6 14h12v7H6z"/>
+              </svg>
+              <span data-text="printBtn">Print A4</span>
+            </button>
+          </div>
+        </div>
+
+        <p id="resultDisclaimer" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+
+      <section id="panelDetails" class="panel panel-details" aria-labelledby="tabDetails">
+        <div class="card details-card">
+          <div class="details-head">
+            <h2 class="card-title" data-text="detailsTitle">Line-by-Line Tax Comparison</h2>
+            <span id="bracketPill" class="bracket-pill tabular"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table id="breakdownTable" class="breakdown-table tabular">
+              <thead>
+                <tr>
+                  <th scope="col" data-text="colMetric">Line Item</th>
+                  <th scope="col" class="num" data-text="colFlat">8% Flat</th>
+                  <th scope="col" class="num" data-text="colGrad">Graduated + 3% PT</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelForms" class="panel panel-forms" aria-labelledby="tabDetails">
+        <div class="card threshold-card">
+          <div class="threshold-head">
+            <strong data-text="thresholdTitle">₱3,000,000 Non-VAT &amp; 8% Threshold</strong>
+            <span id="thresholdMeta" class="tabular" dir="ltr">40.0%</span>
+          </div>
+          <div class="bar-track" aria-hidden="true">
+            <div id="thresholdBar" class="bar-fill"></div>
+          </div>
+          <p id="thresholdHint" class="threshold-hint tabular"></p>
+        </div>
+
+        <div class="card filing-card">
+          <h3 class="card-subtitle" data-text="filingTitle">Key BIR Forms &amp; Filing Deadlines</h3>
+          <p class="filing-note" data-text="filing8"></p>
+          <p class="filing-note" data-text="filingGrad"></p>
+        </div>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
-    </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="guideRulesTitle">Philippine BIR Rules (2025–2026)</h3>
+      <p data-text="guideRules1"></p>
+      <p data-text="guideRules2"></p>
+      <p id="helpDisclaimer" data-text="guideRules3"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,15 +297,20 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ph-bir-8pct&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ph-bir-8pct&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

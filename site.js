@@ -1,8 +1,11 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Preserve any work in progress during an update check.
 function canApplyUpdate() {
-  return count === 0;
+  if (typeof window !== 'undefined' && typeof window.isSafeToReload === 'function') {
+    return window.isSafeToReload();
+  }
+  return typeof count === 'number' ? count === 0 : true;
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||
@@ -26,10 +29,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
   function report(key) {
     status.dataset.text = key;
-    status.textContent = messages[document.documentElement.lang][key];
+    status.textContent = (messages[document.documentElement.lang] || messages.en)[key];
   }
 
-  // On a first, uncontrolled visit the network has already supplied this page.
   if (!workers.controller) {
     workers.ready.then(reg => {
       if (!reg.active) return;
@@ -51,7 +53,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hint = document.querySelector('[data-text="browserUpdates"]');
   if (installedMode && hint) {
     hint.dataset.text = 'updates';
-    hint.textContent = messages[document.documentElement.lang].updates;
+    hint.textContent = (messages[document.documentElement.lang] || messages.en).updates;
   }
   button.hidden = !installedMode;
   button.onclick = async () => {
@@ -72,7 +74,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       if (version <= Number(RELEASE.slice(1))) report('latest');
       else {
         report('updated');
-        // Only reload while the person who requested the update is still here.
         if (document.visibilityState === 'visible' && document.querySelector('dialog').open &&
             canApplyUpdate()) location.reload();
       }
@@ -102,7 +103,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     fetch(endpoint, {
       mode: 'no-cors', credentials: 'omit', referrerPolicy: 'origin',
       cache: 'no-store'
-    }).catch(() => {}); // A blocked counter must not affect the tool.
+    }).catch(() => {});
   }
   document.addEventListener('visibilitychange', countVisit);
   countVisit();

@@ -1,41 +1,49 @@
 # ph-bir-8pct 接手紀錄
 
-## 施工前查核與適用條件
+## 基本資訊與定位
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **Slug**：`ph-bir-8pct`
+- **顯示名稱**：PH BIR 8% vs Graduated Tax（菲律賓自僱 BIR 8% 平稅比較）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，`data-region="PH"`（Philippines）
+- **目前版本**：`v001 · Beta`（`version.js`：`const RELEASE = 'v001';`）
+- **語系規格**：Beta 期單語 `[en]`（`APP_LANGS = ['en']`），依 R127 隱藏 `#language`；18 語系外殼與 `tools/directory-names.json` 齊備。
+- **法規元資料**：`calc.js` 導出 `LAW_META`（`region: 'PH'`, `taxYear: '2025-2026'`, `effectiveFrom: '2023-01-01'`, `reviewDue: '2027-01-01'`, `authority: 'Bureau of Internal Revenue (BIR) — NIRC Sec. 24(A)(2)(b) & Sec. 116'`）。
 
-## 預覽編號
+## 品質驗證與評審團 2.1
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- **評審團 2.1 最終分數**：**94 / 100**（Round 2 獨立唯讀實看雙端截圖，**0 P0 / 0 P1**；Round 1 為 91/100，已修復 `@media print` 漏出 `#lawReviewBanner[hidden]` 之 P1 與全數 P2 建議）。
+- **合規底線燈號**：R105 Pass（含 `@media screen` + `@media print` 雙防護）／R110 Pass（`#moreApps` 僅於「？」底部）／R099 Pass（中性 `.btn-subtle` + `popover="manual"` Undo Toast）／R053 Pass（主頁 `#shareBtn` 隱私 `#fragment` 分享）。
+- **雙端實機量測**：
+  - 桌機 `1280×800`：`shRatio=1.01`（`scrollH=811`）、`headerHeight=45px`、零水平溢位。
+  - 手機 `390×844`：`Compare` 分頁 `shRatio=1.29`、`Schedule & Forms` 分頁 `shRatio=1.19`、`headerHeight=44px`、零水平溢位。
+  - `@media print` 實測：`#lawReviewBanner[hidden]` 與 `.app-header` 均為 `none`，`#panelVerdict` / `#panelDetails` / `#panelForms` 強制展開為乾淨 A4 試算表。
+- **自動化閘門**：
+  - `node tools/prepare-preview.mjs`：`Preview v001`
+  - `node --test tools/verify.mjs`：19/19 全數通過（0 skipped）
+  - `stability-lint.mjs ph-bir-8pct --strict`：0 error / 0 warn
+  - `stability-smoke.mjs ph-bir-8pct`：8/8 gates PASS
 
-## 歷史版本
+## 發布狀態（GH 單線解耦）
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- **狀態**：已完成本機 `git commit`、登記 Local `catalog.mjs` 並釋放寫入鎖；**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 directory-queue**（本輪嚴禁直接建倉或推送）。
 
-## 正式站瀏覽統計
+## 公開清單 18 語系一句話自然簡介草稿（R040）
 
-- 使用 taione 的 GoatCounter，限定正式站 /ph-bir-8pct/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 ph-bir-8pct 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- `en`: Compare Philippines BIR 8% flat income tax against Graduated Income Tax (40% OSD or itemized) plus 3% Percentage Tax offline.
+- `zh-TW`: 專為菲律賓自由工作者與獨資業者打造的 BIR 8% 平稅率 vs 累進稅（40% OSD）＋ 3% 營業稅離線試算比較工具。
+- `zh-CN`: 专为菲律宾自由职业者与个体经营者打造的 BIR 8% 平税率 vs 累进税（40% OSD）＋ 3% 营业税离线试算对比工具。
+- `ja`: フィリピンの個人事業主・フリーランス向けに、BIR 8%定率税と累進課税（40% OSD）＋3%事業税をオフラインで比較試算します。
+- `ko`: 필리핀 프리랜서 및 개인사업자를 위해 BIR 8% 단일세율과 누진세(40% OSD) + 3% 영업세를 오프라인으로 비교 계산합니다.
+- `es`: Compara sin conexión el impuesto fijo BIR del 8% en Filipinas frente al impuesto gradual (40% OSD o detallado) más 3% porcentual.
+- `pt`: Compare offline o imposto fixo BIR de 8% nas Filipinas contra o imposto progressivo (40% OSD ou detalhado) mais 3% percentual.
+- `fr`: Comparez hors ligne l’impôt forfaitaire BIR de 8 % aux Philippines avec le barème progressif (40 % OSD ou frais réels) et la taxe de 3 %.
+- `de`: Vergleicht offline die philippinische BIR-8%-Pauschalsteuer mit der gestaffelten Einkommensteuer (40 % OSD) plus 3 % Umsatzabgabe.
+- `it`: Confronta offline la tassa fissa BIR dell’8% nelle Filippine con l’imposta progressiva (40% OSD o analitica) più il 3% percentuale.
+- `ru`: Офлайн-сравнение фиксированного налога BIR 8% на Филиппинах с прогрессивным налогом (40% OSD или расходы) и 3% процентным налогом.
+- `tr`: Filipinler’de serbest çalışanlar için %8 sabit BIR gelir vergisini kademeli vergi (%40 OSD) ve %3 yüzdesel vergiyle çevrimdışı kıyaslayın.
+- `ar`: قارن دون إنترنت ضريبة الدخل الثابتة 8% في الفلبين (BIR) مقابل الضريبة التصاعدية (خصم 40% OSD) وضريبة 3% النسبية.
+- `hi`: फ़िलीपींस में फ्रीलांसरों के लिए BIR 8% फ्लैट आयकर बनाम क्रमिक कर (40% OSD) और 3% प्रतिशत कर की ऑफ़लाइन तुलना करें।
+- `bn`: ফিলিপাইনের ফ্রিল্যান্সারদের জন্য BIR 8% ফ্ল্যাট আয়কর বনাম প্রগতিশীল কর (40% OSD) ও 3% শতাংশ করের অফলাইন তুলনা করুন।
+- `id`: Bandingkan secara luring pajak datar BIR 8% di Filipina melawan pajak progresif (40% OSD atau rinci) ditambah pajak persentase 3%.
+- `vi`: So sánh ngoại tuyến thuế khoán BIR 8% tại Philippines với thuế lũy tiến (40% OSD hoặc chi phí thực) cộng 3% thuế phần trăm.
+- `th`: เปรียบเทียบภาษีเงินได้คงที่ BIR 8% ของฟิลิปปินส์กับภาษีอัตราก้าวหน้า (หักเหมา 40% OSD) บวกภาษี 3% แบบออฟไลน์
