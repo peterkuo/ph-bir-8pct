@@ -1,16 +1,30 @@
 'use strict';
 
 // Philippine BIR 8% Flat Income Tax vs Graduated Income Tax (40% OSD / Itemized) + 3% Percentage Tax
+// Powered by self-contained calculator-kit deterministic BigInt engine (calc-kit.js + calc-descriptor.js).
 // Legal basis: NIRC Sec. 24(A)(2)(b) (TRAIN Law RA 10963), Sec. 34(L) (40% OSD), Sec. 116 (3% PT), EOPT Act (RA 11976).
-// All monetary values are computed in integer centavos (1 PHP = 100 centavos) for exact zero-drift arithmetic.
+
+const isCommonJsNode = typeof module !== 'undefined' && typeof document === 'undefined';
+const kit = isCommonJsNode ? require('./calc-kit.js') : globalThis.CalculatorKit;
+const descriptor = isCommonJsNode ? require('./calc-descriptor.js') : globalThis.CalculatorDescriptor;
+
+if (!kit || !descriptor) {
+  throw new Error('calculator-kit runtime or descriptor failed to load before calc.js');
+}
+
+const STORAGE_KEY = 'ph-bir-8pct.state.v1';
+const ACTIVE_EVAL_DATE = '2026-12-31';
+const KIT_ENGINE = kit.createCalculatorEngine(descriptor);
 
 const LAW_META = Object.freeze({
-  region: 'PH',
-  taxYear: '2025-2026',
-  effectiveFrom: '2023-01-01',
-  reviewDue: '2027-01-01',
-  authority: 'Bureau of Internal Revenue (BIR) — NIRC Sec. 24(A)(2)(b) & Sec. 116',
-  officialUrl: 'https://www.bir.gov.ph/'
+  region: descriptor.LAW_META.region,
+  taxYear: descriptor.LAW_META.taxYear,
+  effectiveFrom: descriptor.LAW_META.effectiveFrom,
+  effectiveTo: descriptor.LAW_META.effectiveTo,
+  reviewDue: descriptor.LAW_META.reviewDue,
+  authority: descriptor.LAW_META.authority,
+  officialUrl: descriptor.LAW_META.officialUrl,
+  timeZone: descriptor.LAW_META.timeZone
 });
 
 const VAT_THRESHOLD_CENTAVOS = 300_000_000;      // PHP 3,000,000.00
@@ -18,7 +32,7 @@ const EXEMPT_250K_CENTAVOS = 25_000_000;         // PHP 250,000.00
 const MAX_AMOUNT_CENTAVOS = 100_000_000_000;     // PHP 1,000,000,000.00 (1B cap)
 const DEFAULT_GROSS_CENTAVOS = 120_000_000;      // PHP 1,200,000.00 (PHP 100k/mo freelancer sample)
 
-// TRAIN Law 2023+ permanent graduated income tax brackets (in integer centavos)
+// TRAIN Law 2023+ permanent graduated income tax brackets (mirrored from descriptor params for display/compat)
 const GRADUATED_BRACKETS = Object.freeze([
   Object.freeze({ min: 0, max: 25_000_000, base: 0, ratePct: 0, label: 'Up to ₱250k (0%)' }),
   Object.freeze({ min: 25_000_000, max: 40_000_000, base: 0, ratePct: 15, label: '₱250k–₱400k (15%)' }),
@@ -27,6 +41,10 @@ const GRADUATED_BRACKETS = Object.freeze([
   Object.freeze({ min: 200_000_000, max: 800_000_000, base: 40_250_000, ratePct: 30, label: '₱2M–₱8M (30%)' }),
   Object.freeze({ min: 800_000_000, max: Infinity, base: 220_250_000, ratePct: 35, label: 'Over ₱8M (35%)' })
 ]);
+
+const BRACKET_LABEL_BY_RATE = Object.freeze(
+  Object.fromEntries(GRADUATED_BRACKETS.map(b => [b.ratePct, b.label]))
+);
 
 function parseIsoDateUtc(isoDate) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
@@ -58,22 +76,65 @@ function daysUntilReviewDue(meta = LAW_META, nowMs = Date.now()) {
   return Math.round((dueUtc - todayUtc) / 86_400_000);
 }
 
-function parsePhpToCentavos(raw) {
-  if (typeof raw === 'number') {
-    if (!Number.isFinite(raw) || raw < 0) return 0;
-    return Math.min(MAX_AMOUNT_CENTAVOS, Math.round(raw * 100));
+// Strict parser backed by calculator-kit (rejects negatives, unicode minus, malformed grouping, >2 decimals, >₱1B).
+// Optional single leading ₱ currency symbol is allowed when pasting formatted PHP values.
+function parseStrictPhpField(raw, { required = true } = {}) {
+  let str;
+  if (raw === undefined || raw === null) {
+    str = '';
+  } else if (typeof raw === 'number') {
+    if (!Number.isFinite(raw)) {
+      return { status: 'invalid', value: null, centavos: null, reason: 'non-finite', raw: String(raw) };
+    }
+    str = String(raw);
+  } else {
+    str = String(raw);
   }
-  const cleaned = String(raw ?? '').replace(/[₱,\s]/g, '').trim();
-  if (!cleaned) return 0;
-  const num = Number.parseFloat(cleaned);
-  if (!Number.isFinite(num) || num < 0) return 0;
-  return Math.min(MAX_AMOUNT_CENTAVOS, Math.round(num * 100));
+  const trimmed = str.trim();
+  if (!trimmed) {
+    if (!required) return { status: 'ok', value: 0n, centavos: 0, wasEmpty: true, normalized: '0.00' };
+    return { status: 'missing', value: null, centavos: null, reason: 'empty' };
+  }
+  const cleaned = trimmed.replace(/^₱[\s\u00a0]*/, '');
+  if (!cleaned) {
+    if (!required) return { status: 'ok', value: 0n, centavos: 0, wasEmpty: true, normalized: '0.00' };
+    return { status: 'missing', value: null, centavos: null, reason: 'empty' };
+  }
+  const parsed = kit.parseStrictInputNumber(cleaned, {
+    digits: 2,
+    decimal: '.',
+    group: ',',
+    allowGrouping: true,
+    signed: false,
+    min: 0n,
+    max: BigInt(MAX_AMOUNT_CENTAVOS)
+  });
+  if (parsed.status !== 'ok') {
+    return { status: parsed.status, value: null, centavos: null, reason: parsed.reason };
+  }
+  return {
+    status: 'ok',
+    value: parsed.value,
+    centavos: kit.toSafeIntegerOrThrow(parsed.value),
+    wasEmpty: false,
+    normalized: kit.formatMinorToDecimalString(parsed.value, 2, '.')
+  };
+}
+
+// Legacy numeric convenience helper (clamps invalid to 0 for backward compat with callers expecting integer centavos).
+function parsePhpToCentavos(raw) {
+  const res = parseStrictPhpField(raw, { required: true });
+  return res.status === 'ok' ? res.centavos : 0;
 }
 
 function clampCentavos(val, fallback = 0) {
   const n = Number(val);
   if (!Number.isFinite(n)) return fallback;
   return Math.min(MAX_AMOUNT_CENTAVOS, Math.max(0, Math.round(n)));
+}
+
+function centavosToEngineString(centavos) {
+  return kit.formatMinorToDecimalString(BigInt(clampCentavos(centavos, 0)), 2, '.');
 }
 
 function formatPhp(centavos, opts = {}) {
@@ -103,11 +164,11 @@ function computeGraduatedIncomeTax(taxableCentavos) {
   const taxable = Math.max(0, Math.round(taxableCentavos));
   for (const b of GRADUATED_BRACKETS) {
     if (taxable <= b.max) {
-      const excess = Math.max(0, taxable - b.min);
-      const excessTax = Math.round((excess * b.ratePct) / 100);
+      const excess = BigInt(Math.max(0, taxable - b.min));
+      const excessTax = kit.divRoundBigInt(excess * BigInt(b.ratePct), 100n, 'HALF_UP');
       return {
         taxableCentavos: taxable,
-        incomeTaxCentavos: b.base + excessTax,
+        incomeTaxCentavos: b.base + Number(excessTax),
         bracketLabel: b.label,
         marginalRatePct: b.ratePct
       };
@@ -125,7 +186,7 @@ function inverseGraduatedIncomeTax(targetTaxCentavos) {
       ? b.base + Math.round(((b.max - b.min) * b.ratePct) / 100)
       : Infinity;
     if (target <= maxTaxInBracket) {
-      const excessNeeded = Math.round(((target - b.base) * 100) / b.ratePct);
+      const excessNeeded = Number(kit.divRoundBigInt(BigInt(target - b.base) * 100n, BigInt(b.ratePct), 'HALF_UP'));
       return b.min + excessNeeded;
     }
   }
@@ -133,14 +194,15 @@ function inverseGraduatedIncomeTax(targetTaxCentavos) {
 }
 
 function normalizeState(raw = {}) {
-  const grossCentavos = raw.grossCentavos !== undefined
-    ? clampCentavos(raw.grossCentavos, DEFAULT_GROSS_CENTAVOS)
+  const obj = raw && typeof raw === 'object' ? raw : {};
+  const grossCentavos = obj.grossCentavos !== undefined
+    ? clampCentavos(obj.grossCentavos, DEFAULT_GROSS_CENTAVOS)
     : DEFAULT_GROSS_CENTAVOS;
-  const deductionMode = raw.deductionMode === 'itemized' ? 'itemized' : 'osd';
-  const expensesCentavos = clampCentavos(raw.expensesCentavos ?? 0, 0);
-  const taxpayerType = raw.taxpayerType === 'mixed' ? 'mixed' : 'pure';
-  const cwtCentavos = clampCentavos(raw.cwtCentavos ?? 0, 0);
-  const deductPtInItemized = raw.deductPtInItemized !== false;
+  const deductionMode = obj.deductionMode === 'itemized' ? 'itemized' : 'osd';
+  const expensesCentavos = clampCentavos(obj.expensesCentavos ?? 0, 0);
+  const taxpayerType = obj.taxpayerType === 'mixed' ? 'mixed' : 'pure';
+  const cwtCentavos = clampCentavos(obj.cwtCentavos ?? 0, 0);
+  const deductPtInItemized = obj.deductPtInItemized !== false;
   return {
     grossCentavos,
     deductionMode,
@@ -151,140 +213,171 @@ function normalizeState(raw = {}) {
   };
 }
 
-function evaluateComparison(rawInput = {}) {
-  const cfg = normalizeState(rawInput);
-  const gross = cfg.grossCentavos;
-  const eligible8Pct = gross <= VAT_THRESHOLD_CENTAVOS;
+function mapEngineSnapshot(cfg, evalRes) {
+  const o = evalRes.snapshot.outputs;
+  const toNum = v => kit.toSafeIntegerOrThrow(v);
+  const gross = toNum(o.grossCentavos);
+  const eligible8Pct = Boolean(o.eligible8Pct);
   const vatThresholdUsedPct = VAT_THRESHOLD_CENTAVOS > 0 ? (gross / VAT_THRESHOLD_CENTAVOS) * 100 : 0;
-  const headroomCentavos = VAT_THRESHOLD_CENTAVOS - gross;
+  const headroomCentavos = toNum(o.headroomCentavos);
 
-  // Option A: 8% Flat Income Tax Rate (replaces both Income Tax & 3% Percentage Tax)
-  const flatExemptApplied = cfg.taxpayerType === 'pure' ? Math.min(gross, EXEMPT_250K_CENTAVOS) : 0;
-  const flatTaxableBase = Math.max(0, gross - flatExemptApplied);
-  const flatIncomeTax = eligible8Pct ? Math.round((flatTaxableBase * 8) / 100) : null;
-  const flatTotalTax = eligible8Pct ? flatIncomeTax : null;
-  const flatNetDueAfterCwt = eligible8Pct ? Math.max(0, flatTotalTax - cfg.cwtCentavos) : null;
-  const flatCwtExcess = eligible8Pct ? Math.max(0, cfg.cwtCentavos - flatTotalTax) : 0;
-  const flatNetTakeHome = eligible8Pct ? gross - flatTotalTax : null;
+  const flatTotalTax = eligible8Pct ? toNum(o.flatTotalTaxCentavos) : null;
   const flatEffectiveRate = eligible8Pct && gross > 0 ? flatTotalTax / gross : 0;
 
-  // Option B: Graduated Income Tax + 3% Percentage Tax (if <= PHP 3M; else VAT regime)
-  const percentageTax = eligible8Pct ? Math.round((gross * 3) / 100) : 0;
-  let deductionCentavos = 0;
-  let osdCentavos = 0;
-  let itemizedOpexCentavos = 0;
-  let deductiblePtCentavos = 0;
-
-  if (cfg.deductionMode === 'osd') {
-    osdCentavos = Math.round((gross * 40) / 100);
-    deductionCentavos = osdCentavos;
-  } else {
-    itemizedOpexCentavos = Math.min(gross, cfg.expensesCentavos);
-    deductiblePtCentavos = eligible8Pct && cfg.deductPtInItemized
-      ? Math.min(Math.max(0, gross - itemizedOpexCentavos), percentageTax)
-      : 0;
-    deductionCentavos = Math.min(gross, itemizedOpexCentavos + deductiblePtCentavos);
-  }
-
-  const gradTaxableIncome = Math.max(0, gross - deductionCentavos);
-  const gradCalc = computeGraduatedIncomeTax(gradTaxableIncome);
-  const gradIncomeTax = gradCalc.incomeTaxCentavos;
-  const gradTotalTax = gradIncomeTax + percentageTax;
-  const gradNetDueAfterCwt = Math.max(0, gradTotalTax - cfg.cwtCentavos);
-  const gradCwtExcess = Math.max(0, cfg.cwtCentavos - gradTotalTax);
-  const gradNetTakeHome = gross - gradTotalTax;
+  const gradTotalTax = toNum(o.gradTotalTaxCentavos);
   const gradEffectiveRate = gross > 0 ? gradTotalTax / gross : 0;
+  const marginalRatePct = toNum(o.gradMarginalRatePct);
 
-  // Winner & savings comparison
-  let winner = 'graduated';
-  let savingsCentavos = 0;
-  if (!eligible8Pct) {
-    winner = 'vat-required';
-    savingsCentavos = 0;
-  } else if (flatTotalTax < gradTotalTax) {
-    winner = '8pct';
-    savingsCentavos = gradTotalTax - flatTotalTax;
-  } else if (gradTotalTax < flatTotalTax) {
-    winner = 'graduated';
-    savingsCentavos = flatTotalTax - gradTotalTax;
-  } else {
-    winner = 'tie';
-    savingsCentavos = 0;
-  }
-
-  // Exact break-even documented expenses needed for Graduated + 3% PT to match 8% Flat
-  let breakEvenExpensesCentavos = null;
-  let breakEvenExpensesPct = null;
-  if (eligible8Pct && gross > 0) {
-    if (flatTotalTax <= percentageTax) {
-      // Even at 0 income tax, 3% PT already meets or exceeds 8% tax
-      breakEvenExpensesCentavos = null;
-    } else {
-      const targetGradIncomeTax = flatTotalTax - percentageTax;
-      const maxTaxableForTie = inverseGraduatedIncomeTax(targetGradIncomeTax);
-      const neededTotalDeduction = Math.max(0, gross - maxTaxableForTie);
-      const neededOpex = cfg.deductPtInItemized
-        ? Math.max(0, neededTotalDeduction - percentageTax)
-        : neededTotalDeduction;
-      if (neededOpex <= gross) {
-        breakEvenExpensesCentavos = neededOpex;
-        breakEvenExpensesPct = (neededOpex / gross) * 100;
-      }
-    }
-  }
+  const breakEvenApplicable = Boolean(o.breakEvenApplicable);
+  const breakEvenExpensesCentavos = breakEvenApplicable ? toNum(o.breakEvenExpensesCentavos) : null;
+  const breakEvenExpensesPct = breakEvenApplicable && gross > 0
+    ? (breakEvenExpensesCentavos / gross) * 100
+    : null;
 
   return {
     config: cfg,
+    status: evalRes.status,
+    actionsAllowed: true,
+    ruleSetId: evalRes.ruleSetId,
+    engineVersion: evalRes.snapshot.engineVersion,
+    reviewNotice: evalRes.reviewNotice,
     eligible8Pct,
     vatThresholdCentavos: VAT_THRESHOLD_CENTAVOS,
     vatThresholdUsedPct,
     headroomCentavos,
     flat: {
       eligible: eligible8Pct,
-      exemptAppliedCentavos: flatExemptApplied,
-      taxableBaseCentavos: flatTaxableBase,
-      incomeTaxCentavos: flatIncomeTax,
+      exemptAppliedCentavos: toNum(o.flatExemptAppliedCentavos),
+      taxableBaseCentavos: toNum(o.flatTaxableBaseCentavos),
+      incomeTaxCentavos: flatTotalTax,
       percentageTaxCentavos: 0,
       totalTaxCentavos: flatTotalTax,
-      netDueAfterCwtCentavos: flatNetDueAfterCwt,
-      cwtExcessCentavos: flatCwtExcess,
-      netTakeHomeCentavos: flatNetTakeHome,
+      netDueAfterCwtCentavos: eligible8Pct ? toNum(o.flatNetDueAfterCwtCentavos) : null,
+      cwtExcessCentavos: eligible8Pct ? toNum(o.flatCwtExcessCentavos) : 0,
+      netTakeHomeCentavos: eligible8Pct ? toNum(o.flatNetTakeHomeCentavos) : null,
       effectiveRate: flatEffectiveRate
     },
     graduated: {
       deductionMode: cfg.deductionMode,
-      osdCentavos,
-      itemizedOpexCentavos,
-      deductiblePtCentavos,
-      deductionCentavos,
-      taxableIncomeCentavos: gradTaxableIncome,
-      bracketLabel: gradCalc.bracketLabel,
-      marginalRatePct: gradCalc.marginalRatePct,
-      incomeTaxCentavos: gradIncomeTax,
-      percentageTaxCentavos: percentageTax,
+      osdCentavos: toNum(o.osdCentavos),
+      itemizedOpexCentavos: toNum(o.itemizedOpexCentavos),
+      deductiblePtCentavos: toNum(o.deductiblePtCentavos),
+      deductionCentavos: toNum(o.deductionCentavos),
+      taxableIncomeCentavos: toNum(o.gradTaxableIncomeCentavos),
+      bracketLabel: BRACKET_LABEL_BY_RATE[marginalRatePct] || 'Up to ₱250k (0%)',
+      marginalRatePct,
+      incomeTaxCentavos: toNum(o.gradIncomeTaxCentavos),
+      percentageTaxCentavos: toNum(o.percentageTaxCentavos),
       totalTaxCentavos: gradTotalTax,
-      netDueAfterCwtCentavos: gradNetDueAfterCwt,
-      cwtExcessCentavos: gradCwtExcess,
-      netTakeHomeCentavos: gradNetTakeHome,
+      netDueAfterCwtCentavos: toNum(o.gradNetDueAfterCwtCentavos),
+      cwtExcessCentavos: toNum(o.gradCwtExcessCentavos),
+      netTakeHomeCentavos: toNum(o.gradNetTakeHomeCentavos),
       effectiveRate: gradEffectiveRate
     },
-    winner,
-    savingsCentavos,
+    winner: String(o.winner),
+    savingsCentavos: toNum(o.savingsCentavos),
     breakEvenExpensesCentavos,
     breakEvenExpensesPct
   };
 }
 
+function evaluateComparison(rawInput = {}, opts = {}) {
+  const cfg = normalizeState(rawInput);
+  const evaluationDate = opts.evaluationDate ?? ACTIVE_EVAL_DATE;
+  const evalRes = KIT_ENGINE.evaluate({
+    grossCentavos: centavosToEngineString(cfg.grossCentavos),
+    deductionMode: cfg.deductionMode,
+    expensesCentavos: centavosToEngineString(cfg.expensesCentavos),
+    taxpayerType: cfg.taxpayerType,
+    cwtCentavos: centavosToEngineString(cfg.cwtCentavos),
+    deductPtInItemized: cfg.deductPtInItemized
+  }, { evaluationDate });
+  if (!evalRes.actionsAllowed) {
+    return {
+      config: cfg,
+      status: evalRes.status,
+      errorField: evalRes.errorField,
+      reason: evalRes.reason,
+      actionsAllowed: false,
+      ruleSetId: evalRes.ruleSetId,
+      reviewNotice: evalRes.reviewNotice
+    };
+  }
+  return mapEngineSnapshot(cfg, evalRes);
+}
+
+// Strict UI evaluator: refuses to coerce negative, unicode-minus, empty gross, or malformed inputs to 0.
+function evaluateStrict(rawDraft = {}, opts = {}) {
+  const deductionMode = rawDraft.deductionMode === 'itemized' ? 'itemized' : 'osd';
+  const taxpayerType = rawDraft.taxpayerType === 'mixed' ? 'mixed' : 'pure';
+  const deductPtInItemized = rawDraft.deductPtInItemized !== false;
+
+  const grossCheck = parseStrictPhpField(rawDraft.gross, { required: true });
+  const expensesCheck = deductionMode === 'itemized'
+    ? parseStrictPhpField(rawDraft.expenses, { required: false })
+    : { status: 'ok', value: 0n, centavos: 0, wasEmpty: true, normalized: '0.00' };
+  const cwtCheck = parseStrictPhpField(rawDraft.cwt, { required: false });
+
+  const errors = {};
+  if (grossCheck.status !== 'ok') errors.gross = grossCheck;
+  if (expensesCheck.status !== 'ok') errors.expenses = expensesCheck;
+  if (cwtCheck.status !== 'ok') errors.cwt = cwtCheck;
+
+  if (Object.keys(errors).length > 0) {
+    return { ok: false, actionsAllowed: false, status: 'invalid', errors, result: null };
+  }
+
+  const cfg = {
+    grossCentavos: grossCheck.centavos,
+    deductionMode,
+    expensesCentavos: expensesCheck.centavos,
+    taxpayerType,
+    cwtCentavos: cwtCheck.centavos,
+    deductPtInItemized
+  };
+  const evalRes = KIT_ENGINE.evaluate({
+    grossCentavos: grossCheck.normalized,
+    deductionMode,
+    expensesCentavos: expensesCheck.normalized,
+    taxpayerType,
+    cwtCentavos: cwtCheck.normalized,
+    deductPtInItemized
+  }, { evaluationDate: opts.evaluationDate ?? ACTIVE_EVAL_DATE });
+
+  if (!evalRes.actionsAllowed) {
+    return {
+      ok: false,
+      actionsAllowed: false,
+      status: evalRes.status,
+      errors: { [evalRes.errorField || 'gross']: { status: evalRes.status, reason: evalRes.reason } },
+      result: null
+    };
+  }
+  return {
+    ok: true,
+    actionsAllowed: true,
+    status: 'ok',
+    errors: {},
+    result: mapEngineSnapshot(cfg, evalRes)
+  };
+}
+
+function centavosToHashParam(centavos) {
+  const c = clampCentavos(centavos, 0);
+  if (c % 100 === 0) return String(c / 100);
+  return kit.formatMinorToDecimalString(BigInt(c), 2, '.');
+}
+
 function encodeShareHash(state) {
   const cfg = normalizeState(state);
   const params = new URLSearchParams();
-  params.set('g', String(Math.round(cfg.grossCentavos / 100)));
+  params.set('g', centavosToHashParam(cfg.grossCentavos));
   if (cfg.deductionMode !== 'osd') params.set('m', cfg.deductionMode);
   if (cfg.deductionMode === 'itemized' && cfg.expensesCentavos > 0) {
-    params.set('e', String(Math.round(cfg.expensesCentavos / 100)));
+    params.set('e', centavosToHashParam(cfg.expensesCentavos));
   }
   if (cfg.taxpayerType !== 'pure') params.set('t', cfg.taxpayerType);
-  if (cfg.cwtCentavos > 0) params.set('c', String(Math.round(cfg.cwtCentavos / 100)));
+  if (cfg.cwtCentavos > 0) params.set('c', centavosToHashParam(cfg.cwtCentavos));
   if (!cfg.deductPtInItemized) params.set('p', '0');
   return '#' + params.toString();
 }
@@ -294,19 +387,25 @@ function decodeShareHash(hashStr) {
   if (!raw) return null;
   const params = new URLSearchParams(raw);
   if (!params.has('g')) return null;
-  const grossPhp = Number(params.get('g'));
-  if (!Number.isFinite(grossPhp) || grossPhp < 0) return null;
+  const gCheck = parseStrictPhpField(params.get('g'), { required: true });
+  if (gCheck.status !== 'ok') return null;
+  const eCheck = parseStrictPhpField(params.get('e') ?? '', { required: false });
+  const cCheck = parseStrictPhpField(params.get('c') ?? '', { required: false });
+  if (eCheck.status !== 'ok' || cCheck.status !== 'ok') return null;
   return normalizeState({
-    grossCentavos: Math.round(grossPhp * 100),
+    grossCentavos: gCheck.centavos,
     deductionMode: params.get('m') === 'itemized' ? 'itemized' : 'osd',
-    expensesCentavos: Math.round(Math.max(0, Number(params.get('e') || 0)) * 100),
+    expensesCentavos: eCheck.centavos,
     taxpayerType: params.get('t') === 'mixed' ? 'mixed' : 'pure',
-    cwtCentavos: Math.round(Math.max(0, Number(params.get('c') || 0)) * 100),
+    cwtCentavos: cCheck.centavos,
     deductPtInItemized: params.get('p') !== '0'
   });
 }
 
 const calcExports = {
+  STORAGE_KEY,
+  ACTIVE_EVAL_DATE,
+  KIT_ENGINE,
   LAW_META,
   VAT_THRESHOLD_CENTAVOS,
   EXEMPT_250K_CENTAVOS,
@@ -316,6 +415,7 @@ const calcExports = {
   parseIsoDateUtc,
   isLawReviewDue,
   daysUntilReviewDue,
+  parseStrictPhpField,
   parsePhpToCentavos,
   clampCentavos,
   formatPhp,
@@ -324,11 +424,12 @@ const calcExports = {
   inverseGraduatedIncomeTax,
   normalizeState,
   evaluateComparison,
+  evaluateStrict,
   encodeShareHash,
   decodeShareHash
 };
 
-if (typeof module !== 'undefined' && typeof document === 'undefined') {
+if (isCommonJsNode) {
   module.exports = calcExports;
 } else if (typeof window !== 'undefined') {
   window.__phBirCalc = calcExports;

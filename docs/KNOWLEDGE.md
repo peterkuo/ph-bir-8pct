@@ -1,6 +1,6 @@
 # ph-bir-8pct 專案知識庫
 
-> 最後壓縮日期：2026-12-27
+> 最後壓縮日期：2027-01-01
 > 本檔為 `ph-bir-8pct` 專案專屬知識（純標準 Markdown、隨專案 Git 保存，換任何 AI 皆可無痛接手）。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -33,6 +33,8 @@
 
 ### 踩坑與解法
 - `2026-12-27`｜R161 `@media screen` 限縮 `[hidden]` 導致 `@media print` 印出空白 `#lawReviewBanner[hidden]`｜評審團 2.1 Round 1 實測抓出 `.law-warn-banner { display: flex }` 在列印媒體蓋過原生 `[hidden]`｜於 `@media print` 顯式補上 `[hidden], .law-warn-banner[hidden] { display: none !important; }` 並以 CDP `Emulation.setEmulatedMedia({ media: 'print' })` 驗證為 `none`。（`[promote:family]`）
+- `2027-01-01`｜A 軌 `calculator-kit` 同位取代與 `PH-BIR-8PCT-P2-001`｜`calc.js` 改以 BigInt DAG（`calc-kit.js` + `calc-descriptor.js`）運算並以 `parseStrictInputNumber` 拒收負數／全形負號／錯誤千分位；視覺實檢抓出 `3000001` 切 `−100` 時 `#cardGradSub` 殘留 `12% VAT regime`，於 `renderRetracted()` 強制重設回當前扣抵模式副標。
+- `2027-01-01`｜`origin/main` `4da341b` 之 `#helpShareApp` 含 `window.prompt()` 觸發 `stability-lint --strict` ERROR｜改為復用 `copyTextWithFallback()` + top-layer Toast，並已投遞共通規範提案提醒修正批次注入範本。（`[promote:global]`）
 
 ### 🚫 故意不做／已否決方案
 - 不在未取得薪資結構下強制要求輸入雇主 Form 2316，以免干擾 80% 純自由工作者核心流程（Mixed-Income 採收折選項並加註口徑說明）。

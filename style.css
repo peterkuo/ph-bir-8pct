@@ -316,6 +316,39 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   outline: 2px solid color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
+.currency-box.is-error,
+.currency-box.is-error:focus-within {
+  border-color: #b42318;
+  background: #fef3f2;
+  outline: 2px solid #b4231826;
+}
+
+.field-error {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #b42318;
+  line-height: 1.35;
+}
+
+.verdict-card.is-retracted .regime-card,
+.panel-details.is-retracted .table-wrap {
+  opacity: 0.58;
+}
+
+.help-share-row {
+  margin: 0 0 0.75rem;
+}
+
+.help-share-app {
+  width: 100%;
+  min-height: 44px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
 .currency-prefix {
   flex: none;
   font-weight: 700;
@@ -941,7 +974,8 @@ pre {
     margin: 14mm;
   }
   [hidden],
-  .law-warn-banner[hidden] {
+  .law-warn-banner[hidden],
+  .field-error[hidden] {
     display: none !important;
   }
   body {

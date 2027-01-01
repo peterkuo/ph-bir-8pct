@@ -454,3 +454,76 @@ test('LAW_META & BIR 8% vs Graduated Tax zero-centavo conservation and boundary 
   assert.equal(decoded.cwtCentavos, 5_000_000);
   assert.equal(decoded.deductPtInItemized, false);
 });
+
+test('calculator-kit runtime, descriptor, independent oracles, and 2027 ruleSet boundary', () => {
+  const oracleDoc = JSON.parse(read('tools/oracles/index.json'));
+  const desc = JSON.parse(read('tools/calculator-kit/descriptor.json'));
+  assert.equal(desc.id, 'ph-bir-8pct');
+  assert.equal(oracleDoc.appId, 'ph-bir-8pct');
+  assert.ok(oracleDoc.cases.length >= 15);
+  assert.ok(calc.KIT_ENGINE && typeof calc.KIT_ENGINE.evaluate === 'function');
+  for (const oc of oracleDoc.cases) {
+    const res = calc.KIT_ENGINE.evaluate(oc.input, { evaluationDate: calc.ACTIVE_EVAL_DATE });
+    assert.equal(res.actionsAllowed, true, oc.id + ' failed');
+    for (const [k, exp] of Object.entries(oc.expected)) {
+      const got = typeof res.snapshot.outputs[k] === 'bigint' ? res.snapshot.outputs[k].toString() : res.snapshot.outputs[k];
+      assert.equal(got, exp, `${oc.id}.${k}`);
+    }
+  }
+  const postWindow = calc.evaluateComparison({ grossCentavos: 100_000_000 }, { evaluationDate: '2027-01-01' });
+  assert.equal(postWindow.actionsAllowed, false);
+  assert.equal(postWindow.status, 'notApplicable');
+});
+
+test('PH-BIR-8PCT-P2-001 strict input validation rejects negatives, unicode minus, and malformed amounts', () => {
+  for (const bad of ['', '   ', '-100', '−100', '－100', '-₱100', '₱-100', '1,00', '12.345', '1e6', '1000000000.01', 'abc']) {
+    const p = calc.parseStrictPhpField(bad, { required: true });
+    assert.notEqual(p.status, 'ok', `expected reject for ${JSON.stringify(bad)}`);
+    const ev = calc.evaluateStrict({ gross: bad, expenses: '', cwt: '', deductionMode: 'osd', taxpayerType: 'pure' });
+    assert.equal(ev.ok, false, `evaluateStrict must retract for ${JSON.stringify(bad)}`);
+    assert.equal(ev.actionsAllowed, false);
+  }
+  assert.equal(calc.parseStrictPhpField('0', { required: true }).centavos, 0);
+  assert.equal(calc.parseStrictPhpField('₱1,200,000.50', { required: true }).centavos, 120_000_050);
+  assert.equal(calc.parseStrictPhpField('3000000.01', { required: true }).centavos, 300_000_001);
+  assert.equal(calc.parseStrictPhpField('', { required: false }).centavos, 0);
+  assert.equal(calc.parseStrictPhpField('-50', { required: false }).status, 'invalid');
+  assert.equal(calc.evaluateStrict({ gross: '3000000.01', expenses: '', cwt: '', deductionMode: 'osd', taxpayerType: 'pure' }).result.winner, 'vat-required');
+  assert.equal(calc.evaluateStrict({ gross: '1200000', expenses: '-1', cwt: '', deductionMode: 'itemized', taxpayerType: 'pure' }).ok, false);
+  assert.equal(calc.evaluateStrict({ gross: '1200000', expenses: '-1', cwt: '', deductionMode: 'osd', taxpayerType: 'pure' }).ok, true);
+  assert.equal(calc.evaluateStrict({ gross: '1200000', expenses: '', cwt: '−10', deductionMode: 'osd', taxpayerType: 'pure' }).ok, false);
+});
+
+test('share hash preserves centavo precision and rejects invalid legacy fragments', () => {
+  const hash = calc.encodeShareHash({ grossCentavos: 300_000_001, deductionMode: 'osd', taxpayerType: 'pure' });
+  assert.equal(hash, '#g=3000000.01');
+  assert.equal(calc.decodeShareHash(hash).grossCentavos, 300_000_001);
+  assert.equal(calc.decodeShareHash('#g=-100'), null);
+  assert.equal(calc.decodeShareHash('#g=1200000&e=-5'), null);
+  assert.equal(calc.decodeShareHash('#g=1200000&c=1,00'), null);
+  const legacy = calc.decodeShareHash('#g=950000&m=itemized&e=500000');
+  assert.equal(legacy.grossCentavos, 95_000_000);
+  assert.equal(legacy.expensesCentavos, 50_000_000);
+  assert.equal(calc.evaluateComparison(legacy).winner, 'graduated');
+  assert.equal(calc.evaluateComparison(legacy).savingsCentavos, 70_000);
+});
+
+test('helpShareApp button is wired with 18-locale shareApp strings', () => {
+  const page = read('index.html');
+  assert.match(page, /id="helpShareApp"/);
+  assert.match(read('app.js'), /helpShareApp/);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.shareApp?.trim(), lang + ' missing shareApp');
+  }
+});
+
+test('storage key preserved and history archive fixedHTML isolates bundled calculator-kit', () => {
+  assert.equal(calc.STORAGE_KEY, 'ph-bir-8pct.state.v1');
+  const html = read('offline.html');
+  assert.ok(html.includes('CalculatorKit'));
+  assert.ok(html.includes('ph-bir-train-2023-2026'));
+  const release = read('version.js').trim().match(/^const RELEASE = '(v\d{3,})';$/)[1];
+  const archived = fixedHTML(html, release, read('LICENSE'));
+  assert.match(archived, /Content-Security-Policy/);
+  assert.doesNotMatch(archived, /serviceWorker|goatcounter|sessionStorage|\bfetch\s*\(/i);
+});

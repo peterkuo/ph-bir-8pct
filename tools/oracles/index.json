@@ -1,0 +1,663 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "ph-bir-8pct",
+  "cases": [
+    {
+      "id": "PH-BIR-LAW-S1-PURE-1M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "BIR-RR-8-2018",
+        "docs/LAW-SPEC.md#Case-1"
+      ],
+      "input": {
+        "grossCentavos": "1000000.00",
+        "deductionMode": "osd",
+        "taxpayerType": "pure",
+        "expensesCentavos": "0.00",
+        "cwtCentavos": "0.00",
+        "deductPtInItemized": true
+      },
+      "expected": {
+        "eligible8Pct": true,
+        "flatExemptAppliedCentavos": "25000000",
+        "flatTaxableBaseCentavos": "75000000",
+        "flatTotalTaxCentavos": "6000000",
+        "gradIncomeTaxCentavos": "6250000",
+        "percentageTaxCentavos": "3000000",
+        "gradTotalTaxCentavos": "9250000",
+        "winner": "8pct",
+        "savingsCentavos": "3250000",
+        "breakEvenApplicable": true,
+        "breakEvenExpensesCentavos": "53250000"
+      },
+      "derivation": [
+        "Purely self-employed PHP 1,000,000 <= 3M -> eligible for 8%",
+        "8% tax = (1,000,000 - 250,000) * 8% = PHP 60,000.00",
+        "Grad 40% OSD: taxable = 600,000 -> IT = 22,500 + (200,000 * 20%) = 62,500; PT 3% = 30,000; total = 92,500",
+        "Break-even target IT = 60,000 - 30,000 = 30,000 -> taxable = 400,000 + 7,500/0.20 = 437,500 -> needed opex = 1,000,000 - 437,500 - 30,000 = 532,500"
+      ]
+    },
+    {
+      "id": "PH-BIR-LAW-S1-PURE-250K",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "BIR-RR-8-2018",
+        "docs/LAW-SPEC.md#Case-2"
+      ],
+      "input": {
+        "grossCentavos": "250000.00",
+        "deductionMode": "osd",
+        "taxpayerType": "pure"
+      },
+      "expected": {
+        "eligible8Pct": true,
+        "flatTaxableBaseCentavos": "0",
+        "flatTotalTaxCentavos": "0",
+        "gradIncomeTaxCentavos": "0",
+        "percentageTaxCentavos": "750000",
+        "gradTotalTaxCentavos": "750000",
+        "winner": "8pct",
+        "savingsCentavos": "750000",
+        "breakEvenApplicable": false
+      },
+      "derivation": [
+        "At PHP 250,000 exemption threshold, 8% tax = 0 while Sec. 116 3% PT = PHP 7,500.00",
+        "Because 8% tax <= 3% PT, no itemized expense level can tie 8%"
+      ]
+    },
+    {
+      "id": "PH-BIR-LAW-S1-MIXED-1M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "BIR-RR-8-2018",
+        "docs/LAW-SPEC.md#Case-3"
+      ],
+      "input": {
+        "grossCentavos": "1000000.00",
+        "deductionMode": "osd",
+        "taxpayerType": "mixed"
+      },
+      "expected": {
+        "eligible8Pct": true,
+        "flatExemptAppliedCentavos": "0",
+        "flatTaxableBaseCentavos": "100000000",
+        "flatTotalTaxCentavos": "8000000",
+        "gradTotalTaxCentavos": "9250000",
+        "winner": "8pct",
+        "savingsCentavos": "1250000",
+        "breakEvenExpensesCentavos": "43250000"
+      },
+      "derivation": [
+        "Mixed-income earner gets PHP 0 deduction on business gross -> 1,000,000 * 8% = PHP 80,000.00",
+        "Grad standalone = 62,500 IT + 30,000 PT = 92,500; 8% saves 12,500",
+        "Break-even target IT = 50,000 -> taxable = 537,500 -> needed opex = 462,500 - 30,000 = 432,500"
+      ]
+    },
+    {
+      "id": "PH-BIR-LAW-S1-PURE-3M-CEIL",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "BIR-RR-8-2018",
+        "docs/LAW-SPEC.md#Case-4"
+      ],
+      "input": {
+        "grossCentavos": "3000000.00",
+        "deductionMode": "osd",
+        "taxpayerType": "pure"
+      },
+      "expected": {
+        "eligible8Pct": true,
+        "headroomCentavos": "0",
+        "flatTaxableBaseCentavos": "275000000",
+        "flatTotalTaxCentavos": "22000000",
+        "gradIncomeTaxCentavos": "35250000",
+        "percentageTaxCentavos": "9000000",
+        "gradTotalTaxCentavos": "44250000",
+        "winner": "8pct",
+        "savingsCentavos": "22250000"
+      },
+      "derivation": [
+        "Exact PHP 3,000,000 ceiling remains eligible for 8%",
+        "8% = (3,000,000 - 250,000) * 8% = PHP 220,000.00",
+        "Grad 40% OSD: taxable 1,800,000 -> 102,500 + 1,000,000*25% = 352,500; PT = 90,000; total = 442,500"
+      ]
+    },
+    {
+      "id": "PH-BIR-LAW-S2-OVER-3P5M",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "RA-10963-TRAIN",
+        "docs/LAW-SPEC.md#Case-5"
+      ],
+      "input": {
+        "grossCentavos": "3500000.00",
+        "deductionMode": "osd",
+        "taxpayerType": "pure"
+      },
+      "expected": {
+        "eligible8Pct": false,
+        "headroomCentavos": "-50000000",
+        "flatTotalTaxCentavos": "0",
+        "percentageTaxCentavos": "0",
+        "gradTaxableIncomeCentavos": "210000000",
+        "gradIncomeTaxCentavos": "43250000",
+        "gradTotalTaxCentavos": "43250000",
+        "winner": "vat-required",
+        "savingsCentavos": "0"
+      },
+      "derivation": [
+        "Gross PHP 3,500,000 > PHP 3,000,000 -> 8% ineligible, VAT regime (PT = 0)",
+        "Grad 40% OSD: taxable = 2,100,000 -> 402,500 + 100,000 * 30% = PHP 432,500.00"
+      ]
+    },
+    {
+      "id": "PH-BIR-ZERO-GROSS-TIE",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "BIR-RR-8-2018",
+        "NIRC-Sec-116"
+      ],
+      "input": {
+        "grossCentavos": "0.00",
+        "deductionMode": "osd",
+        "taxpayerType": "pure"
+      },
+      "expected": {
+        "eligible8Pct": true,
+        "flatTotalTaxCentavos": "0",
+        "gradTotalTaxCentavos": "0",
+        "winner": "tie",
+        "savingsCentavos": "0",
+        "breakEvenApplicable": false
+      },
+      "derivation": [
+        "Zero receipts yield PHP 0 under both regimes -> exact tie"
+      ]
+    },
+    {
+      "id": "PH-BIR-OSD-TIE-400K",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "BIR-RR-8-2018",
+        "NIRC-Sec-34L"
+      ],
+      "input": {
+        "grossCentavos": "400000.00",
+        "deductionMode": "osd",
+        "taxpayerType": "pure"
+      },
+      "expected": {
+        "eligible8Pct": true,
+        "flatTotalTaxCentavos": "1200000",
+        "gradIncomeTaxCentavos": "0",
+        "percentageTaxCentavos": "1200000",
+        "gradTotalTaxCentavos": "1200000",
+        "winner": "tie",
+        "savingsCentavos": "0"
+      },
+      "derivation": [
+        "8% = (400,000 - 250,000) * 8% = PHP 12,000.00",
+        "Grad 40% OSD: taxable 240,000 <= 250k -> IT 0 + PT 3% = 12,000.00 -> exact tie"
+      ]
+    },
+    {
+      "id": "PH-BIR-OSD-GRAD-WINS-420K",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "BIR-RR-8-2018",
+        "RA-10963-TRAIN"
+      ],
+      "input": {
+        "grossCentavos": "420000.00",
+        "deductionMode": "osd",
+        "taxpayerType": "pure"
+      },
+      "expected": {
+        "flatTotalTaxCentavos": "1360000",
+        "gradIncomeTaxCentavos": "30000",
+        "percentageTaxCentavos": "1260000",
+        "gradTotalTaxCentavos": "1290000",
+        "winner": "graduated",
+        "savingsCentavos": "70000"
+      },
+      "derivation": [
+        "8% = 170,000 * 8% = 13,600.00",
+        "Grad 40% OSD: taxable 252,000 -> IT = 2,000 * 15% = 300.00 + PT 12,600.00 = 12,900.00 -> grad saves 700.00"
+      ]
+    },
+    {
+      "id": "PH-BIR-ITEMIZED-950K-500K-CODEX",
+      "kind": "historical-regression",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "NIRC-Sec-34L",
+        "CODEX-REVIEW-2026-12-28"
+      ],
+      "input": {
+        "grossCentavos": "950000.00",
+        "deductionMode": "itemized",
+        "expensesCentavos": "500000.00",
+        "taxpayerType": "pure",
+        "deductPtInItemized": true
+      },
+      "expected": {
+        "flatTotalTaxCentavos": "5600000",
+        "percentageTaxCentavos": "2850000",
+        "deductiblePtCentavos": "2850000",
+        "deductionCentavos": "52850000",
+        "gradTaxableIncomeCentavos": "42150000",
+        "gradIncomeTaxCentavos": "2680000",
+        "gradTotalTaxCentavos": "5530000",
+        "winner": "graduated",
+        "savingsCentavos": "70000"
+      },
+      "derivation": [
+        "8% = (950,000 - 250,000) * 8% = 56,000.00",
+        "PT = 950,000 * 3% = 28,500.00; total deduction = 528,500.00; taxable = 421,500.00",
+        "IT = 22,500 + 21,500 * 20% = 26,800.00; total grad = 55,300.00 -> grad saves PHP 700.00"
+      ]
+    },
+    {
+      "id": "PH-BIR-DEFAULT-1P2M-SAMPLE",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "BIR-RR-8-2018",
+        "RA-10963-TRAIN"
+      ],
+      "input": {
+        "grossCentavos": "1200000.00",
+        "deductionMode": "osd",
+        "taxpayerType": "pure"
+      },
+      "expected": {
+        "flatTotalTaxCentavos": "7600000",
+        "gradIncomeTaxCentavos": "8650000",
+        "percentageTaxCentavos": "3600000",
+        "gradTotalTaxCentavos": "12250000",
+        "winner": "8pct",
+        "savingsCentavos": "4650000"
+      },
+      "derivation": [
+        "8% = 950,000 * 8% = 76,000.00",
+        "Grad 40% OSD: taxable 720,000 -> IT 22,500 + 320,000*20% = 86,500 + PT 36,000 = 122,500.00"
+      ]
+    },
+    {
+      "id": "PH-BIR-CWT-EXCESS-500K",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "BIR-Form-2307"
+      ],
+      "input": {
+        "grossCentavos": "500000.00",
+        "deductionMode": "osd",
+        "taxpayerType": "pure",
+        "cwtCentavos": "50000.00"
+      },
+      "expected": {
+        "flatTotalTaxCentavos": "2000000",
+        "flatNetDueAfterCwtCentavos": "0",
+        "flatCwtExcessCentavos": "3000000",
+        "gradTotalTaxCentavos": "2250000",
+        "gradNetDueAfterCwtCentavos": "0",
+        "gradCwtExcessCentavos": "2750000"
+      },
+      "derivation": [
+        "8% = 20,000 vs CWT 50,000 -> cash due 0, excess 30,000",
+        "Grad = 7,500 IT + 15,000 PT = 22,500 vs CWT 50,000 -> cash due 0, excess 27,500"
+      ]
+    },
+    {
+      "id": "PH-BIR-ITEMIZED-NO-PT-DED-MIXED",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "NIRC-Sec-24A2b",
+        "BIR-Form-2307"
+      ],
+      "input": {
+        "grossCentavos": "1500000.00",
+        "deductionMode": "itemized",
+        "expensesCentavos": "700000.00",
+        "taxpayerType": "mixed",
+        "cwtCentavos": "50000.00",
+        "deductPtInItemized": false
+      },
+      "expected": {
+        "flatTotalTaxCentavos": "12000000",
+        "flatNetDueAfterCwtCentavos": "7000000",
+        "deductiblePtCentavos": "0",
+        "gradTaxableIncomeCentavos": "80000000",
+        "gradIncomeTaxCentavos": "10250000",
+        "percentageTaxCentavos": "4500000",
+        "gradTotalTaxCentavos": "14750000",
+        "gradNetDueAfterCwtCentavos": "9750000",
+        "winner": "8pct",
+        "savingsCentavos": "2750000"
+      },
+      "derivation": [
+        "Mixed 8% = 1,500,000 * 8% = 120,000; minus CWT 50,000 = 70,000 cash due",
+        "Itemized w/o PT deduction: taxable = 800,000 -> IT 102,500 + PT 45,000 = 147,500"
+      ]
+    },
+    {
+      "id": "PH-BIR-VAT-CROSS-3M-01",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "RA-10963-TRAIN"
+      ],
+      "input": {
+        "grossCentavos": "3000000.01",
+        "deductionMode": "osd",
+        "taxpayerType": "pure"
+      },
+      "expected": {
+        "eligible8Pct": false,
+        "headroomCentavos": "-1",
+        "osdCentavos": "120000000",
+        "gradTaxableIncomeCentavos": "180000001",
+        "gradIncomeTaxCentavos": "35250000",
+        "winner": "vat-required"
+      },
+      "derivation": [
+        "300,000,001 centavos exceeds 300,000,000 by 1 centavo -> ineligible",
+        "OSD = round_half_up(300000001 * 40 / 100) = 120,000,000; taxable = 180,000,001 -> IT = 10,250,000 + round_half_up(100,000,001 * 25 / 100) = 35,250,000"
+      ]
+    },
+    {
+      "id": "PH-BIR-ROUND-HALF-UP-300K-50",
+      "kind": "rounding-edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "NIRC-Sec-116",
+        "HALF-UP-centavos"
+      ],
+      "input": {
+        "grossCentavos": "300000.50",
+        "deductionMode": "osd",
+        "taxpayerType": "pure"
+      },
+      "expected": {
+        "flatTotalTaxCentavos": "400004",
+        "percentageTaxCentavos": "900002",
+        "osdCentavos": "12000020",
+        "gradTaxableIncomeCentavos": "18000030",
+        "gradIncomeTaxCentavos": "0",
+        "gradTotalTaxCentavos": "900002",
+        "savingsCentavos": "499998"
+      },
+      "derivation": [
+        "PT = round_half_up(30,000,050 * 3 / 100) = round_half_up(900,001.5) = 900,002 centavos",
+        "8% = (5,000,050 * 8) / 100 = 400,004 exact"
+      ]
+    },
+    {
+      "id": "PH-BIR-HIGH-BRACKET-25M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ph-bir-train-2023-2026",
+      "sourceRefs": [
+        "RA-10963-TRAIN"
+      ],
+      "input": {
+        "grossCentavos": "25000000.00",
+        "deductionMode": "osd",
+        "taxpayerType": "pure"
+      },
+      "expected": {
+        "eligible8Pct": false,
+        "gradTaxableIncomeCentavos": "1500000000",
+        "gradMarginalRatePct": "35",
+        "gradIncomeTaxCentavos": "465250000",
+        "gradTotalTaxCentavos": "465250000",
+        "winner": "vat-required"
+      },
+      "derivation": [
+        "Taxable = 15,000,000 > 8,000,000 -> 35% top TRAIN bracket",
+        "IT = 2,202,500 + (7,000,000 * 35%) = 2,202,500 + 2,450,000 = PHP 4,652,500.00"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "PH-BIR-AMOUNT-001: Non-negative PHP with up to 2 centavo decimals up to PHP 1,000,000,000.00 rejecting negatives and malformed separators",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "100000000000",
+      "grouped": [
+        "1,200,000.50",
+        120000050
+      ],
+      "extra": [
+        [
+          "−100",
+          null
+        ],
+        [
+          "3,000,000.01",
+          300000001
+        ],
+        [
+          "1,00",
+          null
+        ],
+        [
+          "12.345",
+          null
+        ],
+        [
+          "1000000000.00",
+          100000000000
+        ],
+        [
+          "1000000000.01",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "grossField": {
+        "basis": "PH-BIR-8PCT-P2-001: Invalid/negative/unicode-minus/empty gross receipts retract outputs and recover cleanly",
+        "field": "grossCentavos",
+        "outputId": "flatTotalTaxCentavos",
+        "valid": [
+          "1200000.00",
+          7600000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-100",
+            null
+          ],
+          [
+            "−100",
+            null
+          ],
+          [
+            "1,00",
+            null
+          ],
+          [
+            "12.345",
+            null
+          ],
+          [
+            "1000000000.01",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "1000000",
+            6000000
+          ]
+        ]
+      },
+      "expensesField": {
+        "basis": "PH-BIR-EXPENSES-FIELD: Blank optional expenses default to 0 while negative or malformed values retract",
+        "field": "expensesCentavos",
+        "outputId": "gradTotalTaxCentavos",
+        "valid": [
+          {
+            "deductionMode": "itemized",
+            "grossCentavos": "950000",
+            "expensesCentavos": "500000"
+          },
+          5530000
+        ],
+        "cases": [
+          [
+            {
+              "deductionMode": "itemized",
+              "grossCentavos": "950000",
+              "expensesCentavos": "-1"
+            },
+            null
+          ],
+          [
+            {
+              "deductionMode": "itemized",
+              "grossCentavos": "950000",
+              "expensesCentavos": "1,00"
+            },
+            null
+          ],
+          [
+            {
+              "deductionMode": "itemized",
+              "grossCentavos": "950000",
+              "expensesCentavos": ""
+            },
+            16137500
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "vatCapBoundary": {
+        "basis": "NIRC-Sec-24A2b-3M-CAP: 8% eligibility cuts off strictly above PHP 3,000,000.00",
+        "field": "grossCentavos",
+        "outputId": "eligible8Pct",
+        "before": [
+          "2999999.99",
+          true
+        ],
+        "at": [
+          "3000000.00",
+          true
+        ],
+        "after": [
+          "3000000.01",
+          false
+        ]
+      },
+      "exemption250kBoundary": {
+        "basis": "TRAIN-250K-EXEMPT: Purely self-employed PHP 250,000 exemption threshold",
+        "field": "grossCentavos",
+        "outputId": "flatTaxableBaseCentavos",
+        "before": [
+          "249999.99",
+          0
+        ],
+        "at": [
+          "250000.00",
+          0
+        ],
+        "after": [
+          "250000.01",
+          1
+        ]
+      },
+      "osd400kTieBoundary": {
+        "basis": "PH-BIR-400K-OSD-TIE: Regime winner flips around PHP 400,000 under 40% OSD",
+        "field": "grossCentavos",
+        "outputId": "winner",
+        "before": [
+          "399999.00",
+          "8pct"
+        ],
+        "at": [
+          "400000.00",
+          "tie"
+        ],
+        "after": [
+          "400001.00",
+          "graduated"
+        ]
+      }
+    },
+    "comparisons": {
+      "flatVsGradOsd": {
+        "basis": "PH-BIR-COMPARE-001: Recommended winner always matches lower total tax across crossover",
+        "field": "grossCentavos",
+        "outputId": "costComparison",
+        "quotes": [
+          {
+            "input": "300000.00",
+            "totals": [
+              400000,
+              900000
+            ]
+          },
+          {
+            "input": "400000.00",
+            "totals": [
+              1200000,
+              1200000
+            ]
+          },
+          {
+            "input": "420000.00",
+            "totals": [
+              1360000,
+              1290000
+            ]
+          },
+          {
+            "input": "1200000.00",
+            "totals": [
+              7600000,
+              12250000
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

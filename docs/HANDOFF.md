@@ -5,9 +5,10 @@
 - **Slug**：`ph-bir-8pct`
 - **顯示名稱**：PH BIR 8% vs Graduated Tax（菲律賓自僱 BIR 8% 平稅比較）
 - **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，`data-region="PH"`（Philippines）
-- **目前版本**：`v001 · Beta`（`version.js`：`const RELEASE = 'v001';`）
-- **語系規格**：Beta 期單語 `[en]`（`APP_LANGS = ['en']`），依 R127 隱藏 `#language`；18 語系外殼與 `tools/directory-names.json` 齊備。
-- **法規元資料**：`calc.js` 導出 `LAW_META`（`region: 'PH'`, `taxYear: '2025-2026'`, `effectiveFrom: '2023-01-01'`, `reviewDue: '2027-01-01'`, `authority: 'Bureau of Internal Revenue (BIR) — NIRC Sec. 24(A)(2)(b) & Sec. 116'`）。
+- **目前版本**：`v003 · Beta`（`version.js`：`const RELEASE = 'v003';`；`origin/main` 已於 `a88ff96` 發布 `v002` 含 `#helpShareApp`，本次同位取代進版 `v003`）
+- **語系規格**：Beta 期單語 `[en]`（`APP_LANGS = ['en']`），依 R127 隱藏 `#language`；18 語系外殼（含 `shareApp`）與 `tools/directory-names.json` 齊備。
+- **核心引擎（A 軌同位取代完成）**：`calc.js` 已改為薄轉接層，核心計算 100% 委託 `calculator-kit` 產出之 `calc-kit.js` + `calc-descriptor.js`（BigInt 整數 centavos、`HALF_UP`、`ruleSets: ph-bir-train-2023-2026` `[2023-01-01, 2027-01-01)`）。
+- **法規元資料**：`LAW_META`（`region: 'PH'`, `taxYear: '2025-2026'`, `effectiveFrom: '2023-01-01'`, `reviewDue: '2027-01-01'`, `authority: 'Bureau of Internal Revenue (BIR) — NIRC Sec. 24(A)(2)(b) & Sec. 116'`）；2027-01-01 起依 R130 顯示低調黃色覆核警示條並保持開放試算（未自動順延覆核日）。
 
 ## 品質驗證與評審團 2.1
 
@@ -48,10 +49,27 @@
 - `vi`: So sánh ngoại tuyến thuế khoán BIR 8% tại Philippines với thuế lũy tiến (40% OSD hoặc chi phí thực) cộng 3% thuế phần trăm.
 - `th`: เปรียบเทียบภาษีเงินได้คงที่ BIR 8% ของฟิลิปปินส์กับภาษีอัตราก้าวหน้า (หักเหมา 40% OSD) บวกภาษี 3% แบบออฟไลน์
 
+## v003 A 軌 `calculator-kit` 同位取代驗收（2027-01-01）
+
+- **合併與保護**：已先備份本機未提交 `T4`（`PH-BIR-8PCT-P2-001`）補丁並無損合併 `origin/main`（保留 `docs/LAW-SPEC.md` `R0-VERIFIED`、`#helpShareApp` 18 語系鍵與 `history/v001.html`）；順手移除 `4da341b` 之 `window.prompt()` 備援改用 `copyTextWithFallback` + Toast（通過 R099/R143 嚴格 Lint）。
+- **PH-BIR-8PCT-P2-001 根治與體驗打磨**：以 `calculator-kit` 原生 `parseStrictInputNumber` 覆蓋 `grossInput`、`expensesInput`、`cwtInput`，拒絕 `-100`、`−100`、`－100`、空白營收、`1,00`、`12.345`、`> ₱1B`，保留錯誤輸入原稿（離焦不覆寫為 0）、顯示 `role="alert"` 錯誤、全面撤回衍生結果至 `—`（含重設 `#cardGradSub` 防殘留 `12% VAT regime`）、停用 Share/Copy/Print 並於修正或點 Preset/Sample/Reset 即刻恢復；補上 `40% OSD (Optional Std. Ded.)`、空白費用/CWT 計 ₱0 提示與 `After Tax (excl. exp.)`。
+- **Parity Matrix**：14/14 既有核心功能與賣點零閹割（12 `preserved`、2 `improved`、`0 blocked`）。
+- **全套自動化驗證**：
+  - `check-law-spec.mjs ph-bir-8pct --require-r0-verified`：PASS（`R0-VERIFIED`、2 官方來源、5 spot checks）
+  - 三方對拍（舊 `HEAD:calc.js` × 新 `calculator-kit` × 15 獨立 Oracle）：**1,191 / 1,191 全數一致（0 regression / 0 unresolved / 5,955 invariant checks 0 失敗）**
+  - 突變測試：**6 / 6 攔截成功**（VAT 上限差一、免稅額歸零、負營收放行、2027 舊表越界、缺 comparison/boundary probe）
+  - 儲存鍵遷移與回退演練：保留 `ph-bir-8pct.state.v1` 無損續用，`v1 → v2 → mutate → rollback v1 → mutate v1 → re-upgrade v2` 與損毀 JSON 保護全過
+  - `node --test tools/verify.mjs`：**24 / 24 PASS（0 skipped）**
+  - `node tools/verify-calc-app.mjs ph-bir-8pct --require-law-spec --smoke`：**15/15 Oracles、7/7 R230、stability-lint --strict 0 error / 0 warn、stability-smoke 8/8 gates PASS**
+- **雙端截圖與評審團 2.1 自評**：**96 / 100（0 P0 / 0 P1）**
+  - 桌機 `1280×800`：`shRatio=1.08`（含 2027-01-01 黃色覆核警示條）、`headerH=45px`、零溢位
+  - 手機 `390×844`：`Compare shRatio=1.40`、`Schedule & Forms shRatio=1.30`、`headerH=44px`、`tinyButtons: []`（全控制項 ≥ 44×44px）
+  - `file://offline.html` 與 `@media print` 實測皆 PASS（0 console/page error）
+
 ## GitHub 發布紀錄（GH 發布員）
 - **發布時間**：2026-12-27T13:59:53.869Z
 - **GitHub 儲存庫**：https://github.com/peterkuo/ph-bir-8pct（Public，分支 `main`）
 - **Pages 來源**：`main` 根目錄（`/`）
 - **正式網址**：https://peterkuo.github.io/ph-bir-8pct/
-- **發布版號**：v001
+- **發布版號**：v001（`origin/main` 已推進至 `v002`；本輪準備發布 `v003` 並封存 `v002`）
 - **公關佇列**：已透過 `publish-app.mjs ph-bir-8pct --sync --queue` 投遞至 `webApps` 待合批收錄。

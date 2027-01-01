@@ -1,8 +1,8 @@
 'use strict';
 
 (() => {
-  const STORAGE_KEY = 'ph-bir-8pct.state.v1';
   const calc = window.__phBirCalc;
+  const STORAGE_KEY = calc.STORAGE_KEY || 'ph-bir-8pct.state.v1';
   const el = id => document.getElementById(id);
 
   const fatalBanner = el('fatalBanner');
@@ -18,7 +18,8 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return calc.normalizeState();
-      return calc.normalizeState(JSON.parse(raw));
+      const parsed = JSON.parse(raw);
+      return calc.normalizeState(parsed);
     } catch {
       return calc.normalizeState();
     }
@@ -30,8 +31,25 @@
     } catch { /* ignore storage quota or private mode restrictions */ }
   }
 
+  function formatInputPlain(centavos) {
+    if (!centavos) return '';
+    const pesos = centavos / 100;
+    const hasCentavos = centavos % 100 !== 0;
+    return new Intl.NumberFormat('en-PH', {
+      minimumFractionDigits: hasCentavos ? 2 : 0,
+      maximumFractionDigits: 2
+    }).format(pesos);
+  }
+
   const fromHashInit = calc.decodeShareHash(location.hash);
   let state = loadInitialState();
+  let draft = {
+    gross: formatInputPlain(state.grossCentavos) || '0',
+    expenses: formatInputPlain(state.expensesCentavos),
+    cwt: formatInputPlain(state.cwtCentavos)
+  };
+  let lastValidResult = calc.evaluateComparison(state);
+
   if (fromHashInit && (state.taxpayerType === 'mixed' || state.cwtCentavos > 0)) {
     const advEl = el('advancedOptions');
     if (advEl) advEl.open = true;
@@ -82,7 +100,7 @@
   el('fatalRecoverBtn')?.addEventListener('click', () => {
     try { localStorage.removeItem(STORAGE_KEY); } catch {}
     state = calc.normalizeState();
-    syncInputs();
+    syncInputsFromState();
     render();
     if (fatalBanner) fatalBanner.hidden = true;
   });
@@ -134,7 +152,7 @@
     return tag !== 'INPUT' && tag !== 'TEXTAREA';
   };
 
-  // Mobile 2-tab switching (Compare shows panelCompare + panelVerdict; Details shows panelDetails)
+  // Mobile 2-tab switching (Compare shows panelCompare + panelVerdict; Details shows panelDetails + panelForms)
   function setTab(tab) {
     activeTab = tab === 'details' ? 'details' : 'compare';
     const isCompare = activeTab === 'compare';
@@ -148,53 +166,86 @@
   el('tabCompare')?.addEventListener('click', () => setTab('compare'));
   el('tabDetails')?.addEventListener('click', () => setTab('details'));
 
-  function formatInputPlain(centavos) {
-    if (!centavos) return '';
-    const pesos = centavos / 100;
-    const hasCentavos = centavos % 100 !== 0;
-    return new Intl.NumberFormat('en-PH', {
-      minimumFractionDigits: hasCentavos ? 2 : 0,
-      maximumFractionDigits: 2
-    }).format(pesos);
-  }
-
-  function syncInputs() {
+  function syncInputsFromState() {
+    draft.gross = formatInputPlain(state.grossCentavos) || '0';
+    draft.expenses = formatInputPlain(state.expensesCentavos);
+    draft.cwt = formatInputPlain(state.cwtCentavos);
     const grossEl = el('grossInput');
-    if (grossEl) grossEl.value = formatInputPlain(state.grossCentavos) || '0';
+    if (grossEl) grossEl.value = draft.gross;
     const expEl = el('expensesInput');
-    if (expEl) expEl.value = formatInputPlain(state.expensesCentavos);
+    if (expEl) expEl.value = draft.expenses;
     const cwtEl = el('cwtInput');
-    if (cwtEl) cwtEl.value = formatInputPlain(state.cwtCentavos);
+    if (cwtEl) cwtEl.value = draft.cwt;
     const ptCheck = el('deductPtCheck');
     if (ptCheck) ptCheck.checked = state.deductPtInItemized;
   }
 
-  // Input listeners
+  function applyFieldError(inputId, errorId, message) {
+    const inputEl = el(inputId);
+    const errEl = el(errorId);
+    const boxEl = inputEl?.closest('.currency-box');
+    const hasErr = Boolean(message);
+    if (errEl) {
+      errEl.textContent = message || '';
+      errEl.hidden = !hasErr;
+    }
+    if (boxEl) boxEl.classList.toggle('is-error', hasErr);
+    if (inputEl) {
+      if (hasErr) {
+        inputEl.setAttribute('aria-invalid', 'true');
+        inputEl.setAttribute('aria-errormessage', errorId);
+      } else {
+        inputEl.removeAttribute('aria-invalid');
+        inputEl.removeAttribute('aria-errormessage');
+      }
+    }
+  }
+
+  function errorMessageFor(fieldKey, info) {
+    if (!info) return '';
+    if (info.status === 'outOfRange' || info.reason === 'above-max') {
+      return dict.grossErrRange;
+    }
+    if (fieldKey === 'gross') return dict.grossErrInvalid;
+    if (fieldKey === 'expenses') return dict.expensesErrInvalid;
+    return dict.cwtErrInvalid;
+  }
+
+  // Input listeners: preserve invalid drafts verbatim (PH-BIR-8PCT-P2-001); never coerce invalid input to 0.
   el('grossInput')?.addEventListener('input', e => {
-    state.grossCentavos = calc.parsePhpToCentavos(e.target.value);
-    saveState(state);
+    draft.gross = e.target.value;
     render();
   });
   el('grossInput')?.addEventListener('blur', e => {
-    e.target.value = formatInputPlain(state.grossCentavos) || '0';
+    const chk = calc.parseStrictPhpField(e.target.value, { required: true });
+    if (chk.status === 'ok') {
+      draft.gross = formatInputPlain(chk.centavos) || '0';
+      e.target.value = draft.gross;
+    }
   });
 
   el('expensesInput')?.addEventListener('input', e => {
-    state.expensesCentavos = calc.parsePhpToCentavos(e.target.value);
-    saveState(state);
+    draft.expenses = e.target.value;
     render();
   });
   el('expensesInput')?.addEventListener('blur', e => {
-    e.target.value = formatInputPlain(state.expensesCentavos);
+    const chk = calc.parseStrictPhpField(e.target.value, { required: false });
+    if (chk.status === 'ok') {
+      draft.expenses = formatInputPlain(chk.centavos);
+      e.target.value = draft.expenses;
+    }
   });
 
   el('cwtInput')?.addEventListener('input', e => {
-    state.cwtCentavos = calc.parsePhpToCentavos(e.target.value);
-    saveState(state);
+    draft.cwt = e.target.value;
     render();
   });
   el('cwtInput')?.addEventListener('blur', e => {
-    e.target.value = formatInputPlain(state.cwtCentavos);
+    const chk = calc.parseStrictPhpField(e.target.value, { required: false });
+    if (chk.status === 'ok') {
+      draft.cwt = formatInputPlain(chk.centavos);
+      e.target.value = draft.cwt;
+    }
   });
 
   el('deductPtCheck')?.addEventListener('change', e => {
@@ -207,8 +258,10 @@
     btn.addEventListener('click', () => {
       const php = Number(btn.dataset.preset || 0);
       state.grossCentavos = calc.clampCentavos(php * 100);
+      draft.gross = formatInputPlain(state.grossCentavos) || '0';
+      const grossEl = el('grossInput');
+      if (grossEl) grossEl.value = draft.gross;
       saveState(state);
-      syncInputs();
       render();
     });
   }
@@ -245,13 +298,13 @@
       cwtCentavos: 0
     });
     saveState(state);
-    syncInputs();
+    syncInputsFromState();
     render();
     showToast(dict.sampleLoaded, {
       onUndo: () => {
         state = prev;
         saveState(state);
-        syncInputs();
+        syncInputsFromState();
         render();
         showToast(dict.restored);
       }
@@ -268,13 +321,13 @@
       cwtCentavos: 0
     });
     saveState(state);
-    syncInputs();
+    syncInputsFromState();
     render();
     showToast(dict.resetDone, {
       onUndo: () => {
         state = prev;
         saveState(state);
-        syncInputs();
+        syncInputsFromState();
         render();
         showToast(dict.restored);
       }
@@ -322,12 +375,12 @@
   }
 
   el('shareBtn')?.addEventListener('click', async () => {
-    const res = calc.evaluateComparison(state);
-    const summary = buildPlainSummary(res);
+    if (!lastValidResult) return;
+    const summary = buildPlainSummary(lastValidResult);
     const baseUrl = location.protocol === 'file:'
       ? 'https://peterkuo.github.io/ph-bir-8pct/'
       : location.origin + location.pathname;
-    const shareUrl = baseUrl + calc.encodeShareHash(state);
+    const shareUrl = baseUrl + calc.encodeShareHash(lastValidResult.config);
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ title: dict.appTitle, text: summary, url: shareUrl });
@@ -342,12 +395,13 @@
   });
 
   el('copyBtn')?.addEventListener('click', async () => {
-    const res = calc.evaluateComparison(state);
-    const ok = await copyTextWithFallback(buildPlainSummary(res));
+    if (!lastValidResult) return;
+    const ok = await copyTextWithFallback(buildPlainSummary(lastValidResult));
     showToast(ok ? dict.copiedToast : dict.shareFailed);
   });
 
   el('printBtn')?.addEventListener('click', () => {
+    if (!lastValidResult) return;
     if (typeof window.print === 'function') {
       try { window.print(); } catch {}
     }
@@ -370,16 +424,98 @@
     return tr;
   }
 
-  function render() {
-    const res = calc.evaluateComparison(state);
-    const cfg = res.config;
+  function setActionButtonsDisabled(disabled) {
+    for (const id of ['shareBtn', 'copyBtn', 'printBtn']) {
+      const btn = el(id);
+      if (btn) btn.disabled = disabled;
+    }
+  }
 
-    // Input controls state
-    el('modeOsdBtn')?.setAttribute('aria-pressed', cfg.deductionMode === 'osd' ? 'true' : 'false');
-    el('modeItemizedBtn')?.setAttribute('aria-pressed', cfg.deductionMode === 'itemized' ? 'true' : 'false');
-    el('itemizedBox').hidden = cfg.deductionMode !== 'itemized';
-    el('typePureBtn')?.setAttribute('aria-pressed', cfg.taxpayerType === 'pure' ? 'true' : 'false');
-    el('typeMixedBtn')?.setAttribute('aria-pressed', cfg.taxpayerType === 'mixed' ? 'true' : 'false');
+  function renderRetracted(errors) {
+    lastValidResult = null;
+    setActionButtonsDisabled(true);
+
+    const verdictCard = el('verdictCard');
+    verdictCard?.classList.add('is-retracted');
+    el('panelDetails')?.classList.add('is-retracted');
+
+    const tagEl = el('verdictTag');
+    tagEl.classList.remove('is-grad', 'is-warn');
+    tagEl.classList.add('is-warn');
+    tagEl.textContent = dict.verdictTagInvalid;
+    el('grossEcho').textContent = 'Gross: —';
+    el('verdictMain').textContent = dict.verdictInvalidText;
+    el('breakEvenNote').textContent = '';
+
+    const cardFlat = el('cardFlat');
+    const cardGrad = el('cardGrad');
+    cardFlat.classList.remove('is-winner', 'is-ineligible');
+    cardGrad.classList.remove('is-winner');
+    el('flatTotalTax').textContent = '—';
+    el('flatEffRate').textContent = '—';
+    el('flatNetKeep').textContent = '—';
+    el('gradTotalTax').textContent = '—';
+    el('gradEffRate').textContent = '—';
+    el('gradNetKeep').textContent = '—';
+    el('cardGradSub').textContent = state.deductionMode === 'osd'
+      ? dict.cardGradSubOsd
+      : dict.cardGradSubItemized;
+
+    el('bracketPill').textContent = '—';
+    el('breakdownBody').replaceChildren();
+    el('thresholdMeta').textContent = '—';
+    const bar = el('thresholdBar');
+    bar.style.width = '0%';
+    bar.classList.remove('is-near', 'is-over');
+    const hintEl = el('thresholdHint');
+    hintEl.classList.remove('is-over');
+    hintEl.textContent = dict.verdictInvalidText;
+
+    for (const btn of document.querySelectorAll('.preset-btn')) {
+      btn.classList.remove('is-active');
+    }
+
+    if (errors.cwt) {
+      const advEl = el('advancedOptions');
+      if (advEl) advEl.open = true;
+    }
+  }
+
+  function render() {
+    // Sync segmented/toggle UI states immediately regardless of validity
+    el('modeOsdBtn')?.setAttribute('aria-pressed', state.deductionMode === 'osd' ? 'true' : 'false');
+    el('modeItemizedBtn')?.setAttribute('aria-pressed', state.deductionMode === 'itemized' ? 'true' : 'false');
+    el('itemizedBox').hidden = state.deductionMode !== 'itemized';
+    el('typePureBtn')?.setAttribute('aria-pressed', state.taxpayerType === 'pure' ? 'true' : 'false');
+    el('typeMixedBtn')?.setAttribute('aria-pressed', state.taxpayerType === 'mixed' ? 'true' : 'false');
+
+    const evalOut = calc.evaluateStrict({
+      gross: draft.gross,
+      expenses: draft.expenses,
+      cwt: draft.cwt,
+      deductionMode: state.deductionMode,
+      taxpayerType: state.taxpayerType,
+      deductPtInItemized: state.deductPtInItemized
+    });
+
+    applyFieldError('grossInput', 'grossError', errorMessageFor('gross', evalOut.errors.gross));
+    applyFieldError('expensesInput', 'expensesError', errorMessageFor('expenses', evalOut.errors.expenses));
+    applyFieldError('cwtInput', 'cwtError', errorMessageFor('cwt', evalOut.errors.cwt));
+
+    if (!evalOut.ok) {
+      renderRetracted(evalOut.errors);
+      return;
+    }
+
+    const res = evalOut.result;
+    const cfg = res.config;
+    state = cfg;
+    saveState(state);
+    lastValidResult = res;
+    setActionButtonsDisabled(false);
+
+    el('verdictCard')?.classList.remove('is-retracted');
+    el('panelDetails')?.classList.remove('is-retracted');
 
     for (const btn of document.querySelectorAll('.preset-btn')) {
       const val = Number(btn.dataset.preset || 0) * 100;
@@ -532,20 +668,24 @@
     }
   }
 
-  syncInputs();
-  render();
-})();
-
-;(() => {
-  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
-  if (!b || b.dataset.boundShareApp) return;
-  b.dataset.boundShareApp = '1';
-  b.addEventListener('click', async () => {
-    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+  el('helpShareApp')?.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:')
+      ? (location.origin + location.pathname)
+      : location.href;
     const title = document.title || '';
     try {
-      if (navigator.share) { await navigator.share({ title, url: u }); return; }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title, url: u });
+        showToast(dict.shareCopied);
+        return;
+      }
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+    }
+    const ok = await copyTextWithFallback(u);
+    showToast(ok ? dict.shareCopied : dict.shareFailed);
   });
+
+  syncInputsFromState();
+  render();
 })();
