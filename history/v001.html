@@ -1,0 +1,2967 @@
+<!doctype html>
+<html lang="en" data-region="PH">
+<head>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="description" content="Compare Philippine BIR 8% flat income tax vs Graduated Income Tax (40% OSD or Itemized) + 3% Percentage Tax for freelancers and sole proprietors. 100% offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PH BIR 8% vs Graduated Tax">
+  <meta property="og:description" content="Philippines freelancer &amp; sole-proprietor tax comparison: 8% flat tax (PHP 250k exempt, up to PHP 3M) vs Graduated Tax + 3% Percentage Tax.">
+  <title>PH BIR 8% vs Graduated Tax</title>
+  <style>
+:root {
+  --bg: #f6f4ee;
+  --surface: #fffef9;
+  --surface-alt: #eeebe1;
+  --ink: #222c26;
+  --muted: #55635a;
+  --accent: #2c5a4a;
+  --accent-soft: #e6efe9;
+  --accent-ink: #ffffff;
+  --slate: #435468;
+  --warn: #8c5312;
+  --warn-bg: #fbf1de;
+  --warn-line: #e4c68e;
+  --line: #dedbd0;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 16px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(12px, 1.8svh, 20px); }
+}
+
+@media (max-width: 600px) {
+  :root { --top-gap: 10px; }
+}
+
+@media (max-height: 500px) {
+  :root { --top-gap: 20px; }
+}
+
+* { box-sizing: border-box; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(20px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+.fatal-banner {
+  width: min(100%, 68rem);
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid var(--warn-line);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+main {
+  width: min(100%, 68rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.title-row strong {
+  font-size: 1.04rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.region-badge {
+  flex: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.ver-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.byline { opacity: 0.85; }
+
+button, input[type="text"], #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.93); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  flex: none;
+  padding: 0 14px;
+  font-weight: 700;
+}
+
+.law-warn-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  color: var(--warn);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.warn-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.print-only-header { display: none; }
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 13px;
+}
+
+.tabs button {
+  background: transparent;
+  min-height: var(--tap-min);
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 9px;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000012;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.panel {
+  display: none;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+.panel.is-active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 960px) {
+  .tabs { display: none; }
+  .workspace {
+    grid-template-columns: minmax(340px, 410px) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 12px 16px;
+    align-items: start;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel-inputs {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .panel-forms {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .panel-verdict {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .panel-details {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 15px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+}
+
+.field-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field-hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.currency-box {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 12px;
+  gap: 6px;
+}
+
+.currency-box:focus-within {
+  border-color: var(--accent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.currency-prefix {
+  flex: none;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.currency-box input[type="text"] {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  flex: 1 1 0;
+  min-width: 54px;
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.preset-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.seg-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 8px 8px;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.itemized-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--line);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.adv-details {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+
+.adv-details summary {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.adv-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.util-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-subtle {
+  flex: 1 1 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Verdict & Comparison Cards */
+.verdict-card { gap: 10px; }
+
+.verdict-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.verdict-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.verdict-pill.is-grad {
+  background: #e9eef4;
+  color: var(--slate);
+}
+
+.verdict-pill.is-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.gross-echo {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.verdict-headline {
+  display: block;
+  font-size: clamp(1.22rem, 3.2vw, 1.56rem);
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--ink);
+}
+
+.breakeven-note {
+  margin: 0;
+  font-size: 0.83rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.compare-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.regime-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px 11px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.regime-card.is-winner {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.regime-card.is-ineligible {
+  opacity: 0.72;
+}
+
+.regime-head {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  min-height: 3.1em;
+}
+
+.regime-head strong {
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.regime-head small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.regime-metrics {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.regime-metrics div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.regime-metrics dt {
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+
+.regime-metrics dd {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.regime-metrics .metric-primary {
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.regime-card.is-winner .metric-primary {
+  color: var(--accent);
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-primary {
+  flex: 1 1 7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.btn-secondary {
+  flex: 1 1 7.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.btn-ico {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--muted);
+  line-height: 1.45;
+  padding: 0 2px;
+}
+
+/* Breakdown Table, Threshold Bar, Filing Card */
+.details-head, .threshold-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.card-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.bracket-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.breakdown-table th,
+.breakdown-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.breakdown-table th.num,
+.breakdown-table td.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.breakdown-table thead th {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.breakdown-table tr.is-total td {
+  font-weight: 700;
+  background: var(--bg);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+.bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.bar-fill.is-near { background: #b57b1b; }
+.bar-fill.is-over { background: var(--warn); }
+
+.threshold-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.threshold-hint.is-over {
+  color: var(--warn);
+}
+
+.filing-note {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 500px) {
+  .title-row strong { font-size: 0.94rem; }
+  .region-badge { font-size: 0.68rem; padding: 1px 6px; }
+  .card { padding: 12px 13px; }
+  .compare-cards { gap: 6px; }
+  .regime-card { padding: 9px 9px; }
+  .regime-head { min-height: 4.1em; }
+  .regime-metrics div { flex-direction: column; align-items: flex-start; gap: 1px; }
+}
+
+/* Dialog / Help / Template Install & History */
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #262d294d; }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+h2 { margin: 0; }
+h3 { margin: 1rem 0 0.25rem; font-size: 1rem; }
+p { margin-top: 0.25rem; }
+
+.help-section {
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid #d3d3c9;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.92rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a, summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.94rem;
+}
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div {
+  flex: 1 0 6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#pastVersions time {
+  display: block;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--surface-alt);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 2 0 max-content;
+  max-width: 100%;
+}
+#pastVersions a {
+  flex: 1 0 auto;
+  min-width: 4rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+/* R098/R154/R193 Top-layer Toast with Undo */
+#toast {
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast.has-action { pointer-events: auto; }
+#toastUndo[hidden] { display: none; }
+#toastUndo {
+  min-width: auto;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* R161: Clean A4 Print Layout regardless of active mobile tab */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+  [hidden],
+  .law-warn-banner[hidden] {
+    display: none !important;
+  }
+  body {
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+    display: block;
+  }
+  main {
+    width: 100%;
+    max-width: none;
+    display: block;
+  }
+  .app-header,
+  .tabs,
+  .panel-inputs,
+  .action-row,
+  dialog,
+  #toast,
+  .fatal-banner {
+    display: none !important;
+  }
+  .print-only-header {
+    display: block;
+    border-bottom: 2px solid #222c26;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .print-only-header h1 {
+    margin: 0 0 4px;
+    font-size: 16pt;
+  }
+  .print-only-header p {
+    margin: 0;
+    font-size: 9pt;
+    color: #444;
+  }
+  .workspace {
+    display: block;
+  }
+  .panel-verdict,
+  .panel-details,
+  .panel-forms {
+    display: block !important;
+    margin-bottom: 12px;
+  }
+  .card {
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    break-inside: avoid;
+    background: #ffffff;
+  }
+  .regime-card.is-winner {
+    border: 2px solid #2c5a4a;
+    background: #f5f9f7;
+  }
+  .law-warn-banner {
+    margin-bottom: 10px;
+  }
+  .disclaimer {
+    margin-top: 8px;
+    font-size: 8.5pt;
+    color: #333;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <span>An unexpected error occurred. Your local inputs are safe.</span>
+    <button id="fatalRecoverBtn" type="button">Reset &amp; reload</button>
+  </div>
+
+  <main>
+    <header class="app-header">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">PH BIR 8% vs Graduated Tax</strong>
+          <span class="region-badge" data-text="regionBadge">PH · BIR</span>
+        </div>
+        <small class="ver-line" dir="ltr">
+          <span id="version"></span>
+          <span>· Beta</span>
+          <span class="byline">by TaiOne</span>
+        </small>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
+    </header>
+
+    <div id="lawReviewBanner" class="law-warn-banner" role="status" hidden>
+      <svg class="warn-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3L2 20h20L12 3z"/>
+        <path d="M12 9v5"/>
+        <circle cx="12" cy="17.2" r="0.8"/>
+      </svg>
+      <span id="lawReviewText"></span>
+    </div>
+
+    <header class="print-only-header">
+      <h1 data-text="printHeading">PH BIR 8% vs Graduated Income Tax Comparison Worksheet</h1>
+      <p data-text="printSub">Philippines · Tax Year 2025–2026 (TRAIN Law RA 10963 / EOPT RA 11976) · Local Offline Calculation</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Calculator views">
+      <button id="tabCompare" type="button" role="tab" aria-selected="true" aria-controls="panelCompare" data-text="tabCompare">Compare</button>
+      <button id="tabDetails" type="button" role="tab" aria-selected="false" aria-controls="panelDetails" data-text="tabDetails">Schedule &amp; Forms</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelCompare" class="panel panel-inputs is-active" aria-labelledby="tabCompare">
+        <div class="card input-card">
+          <div class="field-grid">
+            <label for="grossInput" class="field-label" data-text="grossLabel">Gross Annual Receipts (PHP)</label>
+            <div class="currency-box">
+              <span class="currency-prefix" aria-hidden="true">₱</span>
+              <input id="grossInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="1,200,000" aria-describedby="grossHint">
+            </div>
+            <small id="grossHint" class="field-hint" data-text="grossHint">Total annual sales/professional fees before expenses</small>
+          </div>
+
+          <div class="preset-row" role="group" aria-label="Quick gross amounts">
+            <button type="button" class="preset-btn" data-preset="300000">₱300k</button>
+            <button type="button" class="preset-btn" data-preset="600000">₱600k</button>
+            <button type="button" class="preset-btn" data-preset="1200000">₱1.2M</button>
+            <button type="button" class="preset-btn" data-preset="2400000">₱2.4M</button>
+            <button type="button" class="preset-btn" data-preset="3000000">₱3.0M</button>
+          </div>
+
+          <div class="field-grid">
+            <span class="field-label" data-text="deductionLabel">Graduated Tax Deduction Basis</span>
+            <div class="seg-row" role="group" aria-label="Deduction basis">
+              <button id="modeOsdBtn" type="button" class="seg-btn" aria-pressed="true" data-text="modeOsd">40% OSD (No receipts)</button>
+              <button id="modeItemizedBtn" type="button" class="seg-btn" aria-pressed="false" data-text="modeItemized">Itemized Expenses</button>
+            </div>
+          </div>
+
+          <div id="itemizedBox" class="itemized-box" hidden>
+            <div class="field-grid">
+              <label for="expensesInput" class="field-label" data-text="expensesLabel">Annual Business Expenses (PHP)</label>
+              <div class="currency-box">
+                <span class="currency-prefix" aria-hidden="true">₱</span>
+                <input id="expensesInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" placeholder="0" aria-describedby="expensesHint">
+              </div>
+              <small id="expensesHint" class="field-hint" data-text="expensesHint">Documented deductible operating expenses (excl. 3% PT)</small>
+            </div>
+            <label class="check-row">
+              <input id="deductPtCheck" type="checkbox" checked>
+              <span data-text="deductPtLabel">Deduct 3% Percentage Tax under Itemized Expenses</span>
+            </label>
+          </div>
+
+          <details id="advancedOptions" class="adv-details">
+            <summary data-text="optionsSummary">Taxpayer type &amp; withholding (optional)</summary>
+            <div class="adv-body">
+              <div class="field-grid">
+                <span class="field-label" data-text="taxpayerLabel">Taxpayer classification</span>
+                <div class="seg-row" role="group" aria-label="Taxpayer classification">
+                  <button id="typePureBtn" type="button" class="seg-btn" aria-pressed="true" data-text="typePure">Purely Self-Employed (₱250k exempt)</button>
+                  <button id="typeMixedBtn" type="button" class="seg-btn" aria-pressed="false" data-text="typeMixed">Mixed-Income Earner (No ₱250k ded.)</button>
+                </div>
+              </div>
+              <div class="field-grid">
+                <label for="cwtInput" class="field-label" data-text="cwtLabel">Creditable Withholding Tax — Form 2307 (PHP)</label>
+                <div class="currency-box">
+                  <span class="currency-prefix" aria-hidden="true">₱</span>
+                  <input id="cwtInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" placeholder="0" aria-describedby="cwtHint">
+                </div>
+                <small id="cwtHint" class="field-hint" data-text="cwtHint">Optional: tax already withheld by clients (reduces cash due)</small>
+              </div>
+            </div>
+          </details>
+
+          <div class="util-row">
+            <button id="sampleBtn" type="button" class="btn-subtle" data-text="sampleBtn">Load Sample</button>
+            <button id="resetBtn" type="button" class="btn-subtle" data-text="resetBtn">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelVerdict" class="panel panel-verdict is-active">
+        <div id="verdictCard" class="card verdict-card">
+          <div class="verdict-top">
+            <span id="verdictTag" class="verdict-pill">8% Flat Wins</span>
+            <span id="grossEcho" class="gross-echo tabular" dir="ltr">Gross: ₱1,200,000.00</span>
+          </div>
+          <output id="verdictMain" class="verdict-headline tabular" aria-live="polite"></output>
+          <p id="breakEvenNote" class="breakeven-note"></p>
+
+          <div class="compare-cards">
+            <div id="cardFlat" class="regime-card is-winner">
+              <div class="regime-head">
+                <strong data-text="card8Title">Option A · 8% Flat Tax</strong>
+                <small data-text="card8Sub">Replaces Income Tax &amp; 3% PT</small>
+              </div>
+              <dl class="regime-metrics tabular">
+                <div>
+                  <dt data-text="rowTotalTax">Total Tax</dt>
+                  <dd id="flatTotalTax" class="metric-primary" dir="ltr">₱76,000.00</dd>
+                </div>
+                <div>
+                  <dt data-text="rowEffRate">Effective Rate</dt>
+                  <dd id="flatEffRate" dir="ltr">6.33%</dd>
+                </div>
+                <div>
+                  <dt data-text="rowNetKeep">Net After Tax</dt>
+                  <dd id="flatNetKeep" dir="ltr">₱1,124,000.00</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div id="cardGrad" class="regime-card">
+              <div class="regime-head">
+                <strong data-text="cardGradTitle">Option B · Graduated + 3% PT</strong>
+                <small id="cardGradSub" data-text="cardGradSubOsd">TRAIN brackets (40% OSD) + 3% Sec. 116</small>
+              </div>
+              <dl class="regime-metrics tabular">
+                <div>
+                  <dt data-text="rowTotalTax">Total Tax</dt>
+                  <dd id="gradTotalTax" class="metric-primary" dir="ltr">₱122,500.00</dd>
+                </div>
+                <div>
+                  <dt data-text="rowEffRate">Effective Rate</dt>
+                  <dd id="gradEffRate" dir="ltr">10.21%</dd>
+                </div>
+                <div>
+                  <dt data-text="rowNetKeep">Net After Tax</dt>
+                  <dd id="gradNetKeep" dir="ltr">₱1,077,500.00</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="shareBtn" type="button" class="btn-primary" data-role="share">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>
+              </svg>
+              <span data-text="shareBtn">Share</span>
+            </button>
+            <button id="copyBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span data-text="copyBtn">Copy Summary</span>
+            </button>
+            <button id="printBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 9V3h12v6"/>
+                <rect x="4" y="9" width="16" height="8" rx="2"/>
+                <path d="M6 14h12v7H6z"/>
+              </svg>
+              <span data-text="printBtn">Print A4</span>
+            </button>
+          </div>
+        </div>
+
+        <p id="resultDisclaimer" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+
+      <section id="panelDetails" class="panel panel-details" aria-labelledby="tabDetails">
+        <div class="card details-card">
+          <div class="details-head">
+            <h2 class="card-title" data-text="detailsTitle">Line-by-Line Tax Comparison</h2>
+            <span id="bracketPill" class="bracket-pill tabular"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table id="breakdownTable" class="breakdown-table tabular">
+              <thead>
+                <tr>
+                  <th scope="col" data-text="colMetric">Line Item</th>
+                  <th scope="col" class="num" data-text="colFlat">8% Flat</th>
+                  <th scope="col" class="num" data-text="colGrad">Graduated + 3% PT</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="panelForms" class="panel panel-forms" aria-labelledby="tabDetails">
+        <div class="card threshold-card">
+          <div class="threshold-head">
+            <strong data-text="thresholdTitle">₱3,000,000 Non-VAT &amp; 8% Threshold</strong>
+            <span id="thresholdMeta" class="tabular" dir="ltr">40.0%</span>
+          </div>
+          <div class="bar-track" aria-hidden="true">
+            <div id="thresholdBar" class="bar-fill"></div>
+          </div>
+          <p id="thresholdHint" class="threshold-hint tabular"></p>
+        </div>
+
+        <div class="card filing-card">
+          <h3 class="card-subtitle" data-text="filingTitle">Key BIR Forms &amp; Filing Deadlines</h3>
+          <p class="filing-note" data-text="filing8"></p>
+          <p class="filing-note" data-text="filingGrad"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="guideRulesTitle">Philippine BIR Rules (2025–2026)</h3>
+      <p data-text="guideRules1"></p>
+      <p data-text="guideRules2"></p>
+      <p id="helpDisclaimer" data-text="guideRules3"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ph-bir-8pct&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A) Philippines BIR 8% vs Graduated Tax: Beta release supports single English UI [en] (R127).
+// All 18 shell locales remain intact for update/install/history/footer controls.
+const APP_LANGS = ['en'];
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "PH BIR 8% vs Graduated Tax",
+    "regionBadge": "PH · BIR",
+    "tabCompare": "Compare",
+    "tabDetails": "Schedule & Forms",
+    "grossLabel": "Gross Annual Receipts (PHP)",
+    "grossHint": "Total annual sales/professional fees before expenses",
+    "sampleBtn": "Load Sample",
+    "resetBtn": "Reset",
+    "deductionLabel": "Graduated Tax Deduction Basis",
+    "modeOsd": "40% OSD (No receipts)",
+    "modeItemized": "Itemized Expenses",
+    "expensesLabel": "Annual Business Expenses (PHP)",
+    "expensesHint": "Documented deductible operating expenses (excl. 3% PT)",
+    "optionsSummary": "Taxpayer type & withholding (optional)",
+    "taxpayerLabel": "Taxpayer classification",
+    "typePure": "Purely Self-Employed (₱250k exempt)",
+    "typeMixed": "Mixed-Income Earner (No ₱250k ded.)",
+    "cwtLabel": "Creditable Withholding Tax — Form 2307 (PHP)",
+    "cwtHint": "Optional: tax already withheld by clients (reduces cash due)",
+    "deductPtLabel": "Deduct 3% Percentage Tax under Itemized Expenses",
+    "lawReviewWarn": "Tax year review checkpoint ({due}) reached. Verify latest BIR circulars; calculations remain open for reference.",
+    "verdictTag8": "8% Flat Wins",
+    "verdictTagGrad": "Graduated + 3% Wins",
+    "verdictTagTie": "Exact Tie",
+    "verdictTagVat": "Exceeds ₱3M VAT Cap",
+    "verdictSaveText": "Saves {amount}/yr ({pct} of gross)",
+    "verdictTieText": "Both options produce the same total tax of {amount}",
+    "verdictVatText": "Gross exceeds ₱3,000,000 — 8% flat & 3% PT no longer apply; 12% VAT registration is required.",
+    "breakEvenNote": "Graduated + 3% PT beats 8% only if itemized expenses exceed {amount} ({pct} of gross).",
+    "breakEvenNever": "Because 3% Percentage Tax alone exceeds or equals 8%, 8% Flat stays ahead at any expense level.",
+    "breakEvenGradAhead": "Your current deduction makes Graduated + 3% PT cheaper than 8% Flat.",
+    "card8Title": "Option A · 8% Flat Tax",
+    "card8Sub": "Replaces Income Tax & 3% PT",
+    "cardGradTitle": "Option B · Graduated + 3% PT",
+    "cardGradSubOsd": "TRAIN brackets (40% OSD) + 3% Sec. 116",
+    "cardGradSubItemized": "TRAIN brackets (Itemized) + 3% Sec. 116",
+    "cardGradSubVat": "TRAIN brackets (12% VAT regime)",
+    "rowTotalTax": "Total Tax",
+    "rowEffRate": "Effective Rate",
+    "rowNetKeep": "Net After Tax",
+    "ineligibleLabel": "Ineligible (> ₱3M)",
+    "shareBtn": "Share",
+    "copyBtn": "Copy Summary",
+    "printBtn": "Print A4",
+    "copiedToast": "Comparison summary copied.",
+    "shareCopied": "Share link copied.",
+    "shareFailed": "Unable to share or copy.",
+    "sampleLoaded": "Loaded ₱1.2M freelancer sample.",
+    "resetDone": "Cleared to default.",
+    "undo": "Undo",
+    "restored": "Restored previous inputs.",
+    "disclaimerShort": "For estimation and comparison only — not official tax or legal advice. Based on Philippine BIR rules for Tax Year 2025–2026 (NIRC Sec. 24(A)(2)(b), RA 10963, Sec. 116, RA 11976).",
+    "detailsTitle": "Line-by-Line Tax Comparison",
+    "colMetric": "Line Item",
+    "colFlat": "8% Flat",
+    "colGrad": "Graduated + 3% PT",
+    "tblGross": "Gross Annual Receipts",
+    "tblExempt": "Less: ₱250k Statutory Exemption",
+    "tblDeduction": "Less: 40% OSD / Itemized Ded.",
+    "tblTaxable": "Taxable Income Base",
+    "tblBracket": "Applicable TRAIN Bracket",
+    "tblIncomeTax": "Income Tax",
+    "tblPctTax": "3% Percentage Tax (Sec. 116)",
+    "tblTotalTax": "Total Annual Tax",
+    "tblCwt": "Less: CWT Credits (Form 2307)",
+    "tblCashDue": "Net Cash Tax Still Due",
+    "tblNetKeep": "Net Take-Home After Tax",
+    "thresholdTitle": "₱3,000,000 Non-VAT & 8% Threshold",
+    "thresholdHeadroom": "{amount} remaining before ₱3M cap",
+    "thresholdExceeded": "Exceeded by {amount} — mandatory 12% VAT",
+    "filingTitle": "Key BIR Forms & Filing Deadlines",
+    "filing8": "8% Flat Option: Signify election in Q1 Form 1701Q (due May 15) or Form 1901/1905. File 1701Q quarterly (May 15, Aug 15, Nov 15) + 1701A annual (Apr 15). No 2551Q required.",
+    "filingGrad": "Graduated + 3% PT: File 2551Q quarterly (25 days after quarter-end) for 3% PT + 1701Q quarterly + 1701/1701A annual (Apr 15).",
+    "printHeading": "PH BIR 8% vs Graduated Income Tax Comparison Worksheet",
+    "printSub": "Philippines · Tax Year 2025–2026 (TRAIN Law RA 10963 / EOPT RA 11976) · Local Offline Calculation",
+    "guideRulesTitle": "Philippine BIR Rules (2025–2026)",
+    "guideRules1": "8% Flat Income Tax (NIRC Sec. 24(A)(2)(b)): Available to non-VAT self-employed individuals and professionals with gross receipts up to ₱3,000,000. For purely self-employed taxpayers, 8% applies to gross receipts in excess of ₱250,000 and replaces both Graduated Income Tax and the 3% Percentage Tax.",
+    "guideRules2": "Graduated Income Tax + 3% Percentage Tax: Uses permanent 2023+ TRAIN Law brackets (0% to 35%) on net taxable income after 40% Optional Standard Deduction (OSD, no receipts required) or documented Itemized Deductions, plus 3% quarterly Percentage Tax (Sec. 116) on gross receipts. Note: For Mixed-Income Earners, Option B estimates business/professional income standalone without stacking employer compensation.",
+    "guideRules3": "Privacy & Disclaimer: All calculations run 100% locally in your browser with integer centavos. No income figures are uploaded. For estimation only — consult a Philippine CPA or BIR RDO for formal tax filing.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "share": "Share",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "share": "分享",
+    "shareCopied": "已複製連結。",
+    "shareFailed": "無法分享或複製連結。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "share": "分享",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "无法分享或复制链接。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "過去のバージョンはありません。",
+    "pastUnavailable": "接続してからバージョン履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で共有 → ホーム画面に追加 → 追加をタップします。",
+    "installAndroid": "Chrome で ⋮ メニューを開き、インストールまたはホーム画面に追加を選びます。",
+    "download": "オフライン HTML をダウンロード",
+    "browserUpdates": "ブラウザで開くたびに更新を確認します。",
+    "updates": "インストール済みの版を更新するには「更新を確認してインストール」を選びます。次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン HTML ファイルとして保存します。インストール済みのアプリは更新されません。新しい版は再度ダウンロードしてください。",
+    "fixedVersion": "オフライン HTML ファイルはオンラインでも自動更新されません。新しい版を使うには、もう一度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」に由来します。この小さな道具が、台湾をより身近に感じるきっかけになれば幸いです。",
+    "feedback": "不具合報告・ご提案・ご要望",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
+    "share": "共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFailed": "共有またはコピーできませんでした。",
+    "clear": "消去",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新バージョンです。",
+    "updated": "更新を保存しました。次回起動時に適用されます。",
+    "updateFailed": "更新できませんでした。オンラインで再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "고정된 이전 버전을 새 탭에서 별도 설정으로 열거나 HTML 파일을 다운로드할 수 있습니다. 현재 앱에는 영향을 주지 않습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 보기",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷에 연결한 뒤 버전 기록을 다시 열어 보세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 누르세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 누른 뒤 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "이 페이지를 열 때 브라우저가 업데이트를 확인합니다.",
+    "updates": "설치된 앱을 업데이트하려면 “업데이트 확인 및 설치”를 누르세요. 새 버전은 다음 실행 때 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML 파일로 저장합니다. 설치된 앱은 업데이트되지 않으며, 새 버전이 필요하면 다시 다운로드하세요.",
+    "fixedVersion": "이 HTML 파일은 온라인 상태에서도 자동으로 업데이트되지 않습니다. 새 버전이 필요하면 다시 다운로드하세요.",
+    "author": "TaiOne은 Taiwan과 비슷한 발음입니다. 이 작은 도구들이 일상에 보탬이 된다면 대만도 조금 더 가까워지기를 바랍니다.",
+    "feedback": "오류 제보 / 제안 / 요청",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsAria": "TaiOne의 다른 앱 보기(새 탭에서 열림)",
+    "share": "공유",
+    "shareCopied": "링크가 복사되었습니다.",
+    "shareFailed": "공유하거나 복사할 수 없습니다.",
+    "clear": "지우기",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "이미 최신 버전입니다.",
+    "updated": "업데이트를 저장했습니다. 앱을 다시 열면 적용됩니다.",
+    "updateFailed": "업데이트하지 못했습니다. 온라인 상태에서 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en una pestaña nueva con su propia configuración, o descarga su archivo HTML. Tu app actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Mostrar todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Conéctate a internet y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, pulsa Compartir → Añadir a la pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮ y elige Instalar o Añadir a la pantalla de inicio. Sigue las indicaciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir esta página.",
+    "updates": "Para actualizar esta app instalada, pulsa «Buscar e instalar actualizaciones». La nueva versión se aplicará la próxima vez que la abras.",
+    "downloadHelp": "Guarda la versión actual como archivo HTML sin conexión. Esto no actualiza la app instalada. Vuelve a descargarla para obtener una versión más reciente.",
+    "fixedVersion": "Este archivo HTML no se actualiza solo, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión más reciente.",
+    "author": "TaiOne suena como Taiwán. Si estas herramientas te hacen el día un poco más fácil, espero que también acerquen a Taiwán a tu corazón.",
+    "feedback": "Informar problema / sugerencia / deseo",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsAria": "Más apps de TaiOne (se abre en una pestaña nueva)",
+    "share": "Compartir",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "No se pudo compartir ni copiar el enlace.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "Actualización guardada. Se aplicará la próxima vez que abras la app.",
+    "updateFailed": "No se pudo actualizar. Inténtalo de nuevo con conexión."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em uma nova aba com configurações separadas ou baixe o arquivo HTML. Seu app atual permanece igual.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Mostrar todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Nenhuma versão anterior disponível.",
+    "pastUnavailable": "Conecte-se à internet e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮ e toque em Instalar ou Adicionar à tela inicial. Siga as instruções.",
+    "download": "Baixar HTML offline",
+    "browserUpdates": "Seu navegador verifica atualizações quando você abre esta página.",
+    "updates": "Para atualizar o app instalado, toque em “Verificar e instalar atualizações”. A nova versão entra em vigor na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como um arquivo HTML offline. Isso não atualiza o app instalado. Baixe novamente para ter uma versão mais nova.",
+    "fixedVersion": "O arquivo HTML nunca se atualiza sozinho, mesmo online. Baixe novamente para obter uma versão mais recente.",
+    "author": "TaiOne lembra Taiwan. Se estas pequenas ferramentas facilitarem o seu dia, espero que aproximem Taiwan do seu coração.",
+    "feedback": "Relatar problema / sugestão / pedido",
+    "moreApps": "Mais apps da TaiOne ↗",
+    "moreAppsAria": "Mais apps da TaiOne (abre em uma nova aba)",
+    "share": "Compartilhar",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Não foi possível compartilhar nem copiar o link.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Já está atualizado.",
+    "updated": "Atualização salva. Será aplicada na próxima abertura.",
+    "updateFailed": "Falha ao atualizar. Tente novamente online."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvre une version figée dans un nouvel onglet avec ses propres réglages, ou télécharge son fichier HTML. L’app actuelle ne change pas.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Tout afficher",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure.",
+    "pastUnavailable": "Connectez-vous à Internet puis rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮ puis touchez Installer ou Ajouter à l’écran d’accueil. Suivez les indications.",
+    "download": "Télécharger le HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à l’ouverture de la page.",
+    "updates": "Pour mettre à jour l’application installée, touchez « Vérifier et installer les mises à jour ». La nouvelle version s’appliquera à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en fichier HTML hors ligne. Cela ne met pas à jour l’application installée. Téléchargez-la de nouveau pour une version plus récente.",
+    "fixedVersion": "Ce fichier HTML ne se met jamais à jour seul, même en ligne. Téléchargez-le de nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne évoque Taïwan. Si ces petits outils vous simplifient le quotidien, j’espère qu’ils rapprocheront un peu Taïwan de votre cœur.",
+    "feedback": "Signaler un problème / suggestion / souhait",
+    "moreApps": "Autres applis TaiOne ↗",
+    "moreAppsAria": "Autres applis TaiOne (s’ouvre dans un nouvel onglet)",
+    "share": "Partager",
+    "shareCopied": "Lien copié.",
+    "shareFailed": "Impossible de partager ou de copier le lien.",
+    "clear": "Effacer",
+    "checkUpdate": "Vérifier et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "Déjà à jour.",
+    "updated": "Mise à jour enregistrée. Elle s’appliquera au prochain lancement.",
+    "updateFailed": "Échec de la mise à jour. Réessayez en ligne."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffnet eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lädt deren HTML-Datei. Die aktuelle App bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen vorhanden.",
+    "pastUnavailable": "Stellen Sie eine Verbindung her und öffnen Sie den Verlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "In Chrome das Menü ⋮ öffnen und Installieren oder Zum Startbildschirm hinzufügen wählen.",
+    "download": "Offline-HTML laden",
+    "browserUpdates": "Ihr Browser sucht beim Öffnen dieser Seite nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Nach Updates suchen und installieren“ wählen. Die neue Version gilt beim nächsten Öffnen.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML-Datei. Die installierte App wird dadurch nicht aktualisiert. Für eine neuere Version erneut laden.",
+    "fixedVersion": "Die HTML-Datei aktualisiert sich auch online nicht selbst. Laden Sie sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn Ihnen diese kleinen Werkzeuge den Alltag erleichtern, bringen sie Ihnen hoffentlich auch Taiwan etwas näher.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in neuem Tab)",
+    "share": "Teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
+    "clear": "Löschen",
+    "checkUpdate": "Nach Updates suchen und installieren",
+    "checking": "Wird gesucht…",
+    "latest": "Bereits aktuell.",
+    "updated": "Update gespeichert. Es wird beim nächsten Öffnen aktiv.",
+    "updateFailed": "Update fehlgeschlagen. Online erneut versuchen."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apre una versione fissa in una nuova scheda con impostazioni separate o ne scarica il file HTML. L'app attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Connettiti a Internet e riapri la cronologia per riprovare.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari, tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮ e scegli Installa o Aggiungi a schermata Home. Segui le istruzioni.",
+    "download": "Scarica HTML offline",
+    "browserUpdates": "Il browser cerca gli aggiornamenti quando apri questa pagina.",
+    "updates": "Per aggiornare l'app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva al prossimo avvio.",
+    "downloadHelp": "Salva la versione attuale come file HTML offline. Non aggiorna l'app installata. Scarica di nuovo per una versione successiva.",
+    "fixedVersion": "Il file HTML non si aggiorna mai da solo, neanche online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti semplificano un po' la giornata, spero ti facciano sentire Taiwan un po' più vicina.",
+    "feedback": "Segnala problema / suggerimento / richiesta",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
+    "share": "Condividi",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Impossibile condividere o copiare il link.",
+    "clear": "Cancella",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica…",
+    "latest": "È già aggiornata.",
+    "updated": "Aggiornamento salvato. Verrà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Riprova quando sei online."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Открывает фиксированную версию в новой вкладке с отдельными настройками или сохраняет её HTML-файл. Текущее приложение не меняется.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Показать все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Предыдущих версий нет.",
+    "pastUnavailable": "Подключитесь к сети и снова откройте историю.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран „Домой“» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте подсказкам.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "Браузер проверяет обновления при каждом открытии этой страницы.",
+    "updates": "Чтобы обновить установленное приложение, выберите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраняет текущую версию в один HTML-файл. Это не обновляет установленное приложение. Для новой версии скачайте файл заново.",
+    "fixedVersion": "HTML-файл не обновляется сам, даже при подключении к сети. Для новой версии скачайте его заново.",
+    "author": "TaiOne созвучно с названием Тайваня. Если эти маленькие инструменты помогут вам в делах, надеюсь, Тайвань станет вам немного ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
+    "share": "Поделиться",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
+    "clear": "Очистить",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "Установлена последняя версия.",
+    "updated": "Обновление сохранено и применится при следующем открытии.",
+    "updateFailed": "Не удалось обновить. Повторите попытку в сети."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Sabit bir sürümü ayrı ayarlarla yeni sekmede açın veya HTML dosyasını indirin. Mevcut uygulamanız değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Daha eski sürüm yok.",
+    "pastUnavailable": "İnternete bağlanıp sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle’ye dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açıp Yükle veya Ana ekrana ekle’yi seçin. Adımları izleyin.",
+    "download": "Çevrimdışı HTML indir",
+    "browserUpdates": "Bu sayfayı açtığınızda tarayıcınız güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle”yi seçin. Yeni sürüm bir sonraki açılışta geçerli olur.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML dosyası olarak kaydeder. Yüklü uygulamayı güncellemez. Yeni sürüm için yeniden indirin.",
+    "fixedVersion": "Bu HTML dosyası çevrimiçi olsa bile kendini güncellemez. Yeni sürüm için yeniden indirin.",
+    "author": "TaiOne adı Tayvan’ı çağrıştırır. Bu küçük araçlar gününüzü biraz kolaylaştırırsa, umarım Tayvan’ı da kalbinize biraz daha yaklaştırır.",
+    "feedback": "Sorun bildir / öneri / istek",
+    "moreApps": "TaiOne’dan diğer uygulamalar ↗",
+    "moreAppsAria": "TaiOne’dan diğer uygulamalar (yeni sekmede açılır)",
+    "share": "Paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
+    "clear": "Temizle",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Denetleniyor…",
+    "latest": "Zaten güncel.",
+    "updated": "Güncelleme kaydedildi. Uygulamayı bir sonraki açışınızda uygulanır.",
+    "updateFailed": "Güncellenemedi. Çevrimiçiyken yeniden deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا في علامة تبويب جديدة بإعدادات منفصلة، أو نزّل ملف HTML الخاص به. يبقى تطبيقك الحالي كما هو.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "اتصل بالإنترنت وأعد فتح سجل الإصدارات للمحاولة مرة أخرى.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "مساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari، اضغط على مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر التثبيت أو الإضافة إلى الشاشة الرئيسية ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للاستخدام دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند فتح هذه الصفحة.",
+    "updates": "لتحديث التطبيق المثبت، اختر «التحقق من التحديثات والتثبيت». يُطبَّق الإصدار الجديد في المرة القادمة التي تفتحه فيها.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML يعمل دون اتصال. هذا لا يحدّث التطبيق المثبت. نزّله مجددًا للحصول على إصدار أحدث.",
+    "fixedVersion": "ملف HTML لا يحدّث نفسه أبدًا، حتى مع الاتصال بالإنترنت. نزّله من جديد للحصول على إصدار أحدث.",
+    "author": "اسم TaiOne يشبه نطق تايوان. إذا جعلت هذه الأدوات الصغيرة يومك أسهل قليلًا، آمل أن تجعل تايوان أقرب إلى قلبك.",
+    "feedback": "إبلاغ عن مشكلة / اقتراح / أمنية",
+    "moreApps": "تطبيقات أخرى من TaiOne ↗",
+    "moreAppsAria": "تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)",
+    "share": "مشاركة",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFailed": "تعذرت مشاركة الرابط أو نسخه.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات والتثبيت",
+    "checking": "جارٍ التحقق…",
+    "latest": "أنت تستخدم أحدث إصدار.",
+    "updated": "تم حفظ التحديث. سيُطبَّق عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذر التحديث. حاول مرة أخرى عند الاتصال."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "वर्तमान संस्करण",
+    "pastHint": "अलग सेटिंग्स के साथ नया टैब में एक स्थिर संस्करण खोलें, या उसकी HTML फ़ाइल डाउनलोड करें। आपका वर्तमान ऐप वैसा ही रहेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट से जुड़ें और फिर से संस्करण इतिहास खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर → होम स्क्रीन में जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेनू खोलें और इंस्टॉल करें या होम स्क्रीन में जोड़ें चुनें। निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन HTML डाउनलोड करें",
+    "browserUpdates": "यह पृष्ठ खोलने पर आपका ब्राउज़र अपडेट की जाँच करता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट जाँचें और इंस्टॉल करें” चुनें। नया संस्करण अगली बार खोलने पर लागू होगा।",
+    "downloadHelp": "वर्तमान संस्करण को ऑफ़लाइन HTML फ़ाइल के रूप में सहेजें। इससे इंस्टॉल किया गया ऐप अपडेट नहीं होता। नए संस्करण के लिए फिर डाउनलोड करें।",
+    "fixedVersion": "ऑनलाइन होने पर भी यह HTML फ़ाइल अपने आप अपडेट नहीं होती। नया संस्करण पाने के लिए इसे फिर डाउनलोड करें।",
+    "author": "TaiOne का उच्चारण ताइवान जैसा है। यदि ये छोटे उपकरण आपका दिन थोड़ा आसान बनाते हैं, तो आशा है ताइवान आपके दिल के थोड़ा और करीब आएगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / इच्छा",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलता है)",
+    "share": "साझा करें",
+    "shareCopied": "लिंक कॉपी हो गया।",
+    "shareFailed": "लिंक साझा या कॉपी नहीं हो सका।",
+    "clear": "साफ़ करें",
+    "checkUpdate": "अपडेट जाँचें और इंस्टॉल करें",
+    "checking": "जाँच हो रही है…",
+    "latest": "पहले से ही नवीनतम संस्करण है।",
+    "updated": "अपडेट सहेजा गया। अगली बार ऐप खोलने पर लागू होगा।",
+    "updateFailed": "अपडेट विफल रहा। ऑनलाइन होने पर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ নতুন ট্যাবে একটি স্থির সংস্করণ খুলুন, অথবা এর HTML ফাইল ডাউনলোড করুন। আপনার বর্তমান অ্যাপ অপরিবর্তিত থাকবে।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখান",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "আগের কোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেটে যুক্ত হয়ে আবার সংস্করণের ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে Share → Add to Home Screen → Add ট্যাপ করুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলে Install বা Add to Home screen বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইন HTML ডাউনলোড করুন",
+    "browserUpdates": "এই পৃষ্ঠা খোলার সময় আপনার ব্রাউজার আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” নির্বাচন করুন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণটি অফলাইন HTML ফাইল হিসেবে সংরক্ষণ করে। এতে ইনস্টল করা অ্যাপ আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "fixedVersion": "অনলাইনে থাকলেও HTML ফাইলটি নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne শুনতে তাইওয়ানের মতো। এই ছোট টুলগুলো যদি আপনার দিনটা একটু সহজ করে, আশা করি তাইওয়ানও আপনার হৃদয়ের একটু কাছে আসবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / অনুরোধ",
+    "moreApps": "TaiOne-এর আরও অ্যাপ ↗",
+    "moreAppsAria": "TaiOne-এর আরও অ্যাপ (নতুন ট্যাবে খোলে)",
+    "share": "শেয়ার করুন",
+    "shareCopied": "লিংক কপি হয়েছে।",
+    "shareFailed": "লিংক শেয়ার বা কপি করা যায়নি।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "খোঁজা হচ্ছে…",
+    "latest": "ইতিমধ্যেই সর্বশেষ সংস্করণ।",
+    "updated": "আপডেট সংরক্ষিত হয়েছে। পরের বার খুললে প্রয়োগ হবে।",
+    "updateFailed": "আপডেট ব্যর্থ হয়েছে। অনলাইনে এসে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah, atau unduh file HTML-nya. Aplikasi Anda saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Hubungkan ke internet lalu buka ulang riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambahkan ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮ lalu pilih Instal atau Tambahkan ke layar utama. Ikuti petunjuknya.",
+    "download": "Unduh HTML offline",
+    "browserUpdates": "Browser memeriksa pembaruan saat Anda membuka halaman ini.",
+    "updates": "Untuk memperbarui aplikasi terpasang, pilih “Periksa dan pasang pembaruan”. Versi baru berlaku saat aplikasi dibuka berikutnya.",
+    "downloadHelp": "Simpan versi saat ini sebagai file HTML offline. Ini tidak memperbarui aplikasi yang terpasang. Unduh lagi untuk versi lebih baru.",
+    "fixedVersion": "File HTML tidak pernah memperbarui dirinya sendiri, bahkan saat online. Unduh lagi untuk versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika alat-alat kecil ini memudahkan hari Anda, semoga Taiwan terasa sedikit lebih dekat di hati Anda.",
+    "feedback": "Laporkan masalah / saran / permintaan",
+    "moreApps": "Aplikasi lain dari TaiOne ↗",
+    "moreAppsAria": "Aplikasi lain dari TaiOne (buka di tab baru)",
+    "share": "Bagikan",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan pasang pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Sudah versi terbaru.",
+    "updated": "Pembaruan disimpan. Akan berlaku saat aplikasi dibuka berikutnya.",
+    "updateFailed": "Pembaruan gagal. Coba lagi saat online."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong tab mới với cài đặt riêng, hoặc tải tệp HTML của phiên bản đó. Ứng dụng hiện tại vẫn giữ nguyên.",
+    "openPast": "Mở",
+    "savePast": "Tải về",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ hơn.",
+    "pastUnavailable": "Hãy kết nối mạng và mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Trợ giúp",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở menu ⋮ và chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt sẽ kiểm tra bản cập nhật khi bạn mở trang này.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới sẽ áp dụng ở lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại thành tệp HTML ngoại tuyến. Việc này không cập nhật ứng dụng đã cài. Hãy tải lại khi có bản mới hơn.",
+    "fixedVersion": "Tệp HTML này không tự cập nhật ngay cả khi có mạng. Hãy tải lại nếu muốn dùng phiên bản mới hơn.",
+    "author": "TaiOne đọc gần giống Taiwan (Đài Loan). Nếu những công cụ nhỏ này giúp ngày của bạn nhẹ nhàng hơn, mong rằng Đài Loan cũng gần gũi hơn với bạn.",
+    "feedback": "Báo lỗi / góp ý / đề xuất",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong tab mới)",
+    "share": "Chia sẻ",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
+    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+    "share": "แชร์",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { APP_LANGS, messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Philippine BIR 8% Flat Income Tax vs Graduated Income Tax (40% OSD / Itemized) + 3% Percentage Tax
+// Legal basis: NIRC Sec. 24(A)(2)(b) (TRAIN Law RA 10963), Sec. 34(L) (40% OSD), Sec. 116 (3% PT), EOPT Act (RA 11976).
+// All monetary values are computed in integer centavos (1 PHP = 100 centavos) for exact zero-drift arithmetic.
+
+const LAW_META = Object.freeze({
+  region: 'PH',
+  taxYear: '2025-2026',
+  effectiveFrom: '2023-01-01',
+  reviewDue: '2027-01-01',
+  authority: 'Bureau of Internal Revenue (BIR) — NIRC Sec. 24(A)(2)(b) & Sec. 116',
+  officialUrl: 'https://www.bir.gov.ph/'
+});
+
+const VAT_THRESHOLD_CENTAVOS = 300_000_000;      // PHP 3,000,000.00
+const EXEMPT_250K_CENTAVOS = 25_000_000;         // PHP 250,000.00
+const MAX_AMOUNT_CENTAVOS = 100_000_000_000;     // PHP 1,000,000,000.00 (1B cap)
+const DEFAULT_GROSS_CENTAVOS = 120_000_000;      // PHP 1,200,000.00 (PHP 100k/mo freelancer sample)
+
+// TRAIN Law 2023+ permanent graduated income tax brackets (in integer centavos)
+const GRADUATED_BRACKETS = Object.freeze([
+  Object.freeze({ min: 0, max: 25_000_000, base: 0, ratePct: 0, label: 'Up to ₱250k (0%)' }),
+  Object.freeze({ min: 25_000_000, max: 40_000_000, base: 0, ratePct: 15, label: '₱250k–₱400k (15%)' }),
+  Object.freeze({ min: 40_000_000, max: 80_000_000, base: 2_250_000, ratePct: 20, label: '₱400k–₱800k (20%)' }),
+  Object.freeze({ min: 80_000_000, max: 200_000_000, base: 10_250_000, ratePct: 25, label: '₱800k–₱2M (25%)' }),
+  Object.freeze({ min: 200_000_000, max: 800_000_000, base: 40_250_000, ratePct: 30, label: '₱2M–₱8M (30%)' }),
+  Object.freeze({ min: 800_000_000, max: Infinity, base: 220_250_000, ratePct: 35, label: 'Over ₱8M (35%)' })
+]);
+
+function parseIsoDateUtc(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]) - 1;
+  const day = Number(m[3]);
+  const utc = Date.UTC(year, month, day);
+  const check = new Date(utc);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month || check.getUTCDate() !== day) {
+    return null;
+  }
+  return utc;
+}
+
+function isLawReviewDue(meta = LAW_META, nowMs = Date.now()) {
+  const dueUtc = parseIsoDateUtc(meta?.reviewDue);
+  if (dueUtc === null) return false;
+  const d = new Date(nowMs);
+  const todayUtc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return todayUtc >= dueUtc;
+}
+
+function daysUntilReviewDue(meta = LAW_META, nowMs = Date.now()) {
+  const dueUtc = parseIsoDateUtc(meta?.reviewDue);
+  if (dueUtc === null) return null;
+  const d = new Date(nowMs);
+  const todayUtc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return Math.round((dueUtc - todayUtc) / 86_400_000);
+}
+
+function parsePhpToCentavos(raw) {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || raw < 0) return 0;
+    return Math.min(MAX_AMOUNT_CENTAVOS, Math.round(raw * 100));
+  }
+  const cleaned = String(raw ?? '').replace(/[₱,\s]/g, '').trim();
+  if (!cleaned) return 0;
+  const num = Number.parseFloat(cleaned);
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return Math.min(MAX_AMOUNT_CENTAVOS, Math.round(num * 100));
+}
+
+function clampCentavos(val, fallback = 0) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(MAX_AMOUNT_CENTAVOS, Math.max(0, Math.round(n)));
+}
+
+function formatPhp(centavos, opts = {}) {
+  const { decimals = 2, compact = false } = opts;
+  const negative = centavos < 0;
+  const absVal = Math.abs(Math.round(centavos)) / 100;
+  const prefix = negative ? '-₱' : '₱';
+  if (compact && absVal >= 1_000_000) {
+    return `${prefix}${(absVal / 1_000_000).toFixed(2).replace(/\.00$/, '')}M`;
+  }
+  try {
+    return prefix + new Intl.NumberFormat('en-PH', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    }).format(absVal);
+  } catch {
+    return prefix + absVal.toFixed(decimals);
+  }
+}
+
+function formatPct(rateRatio) {
+  if (!Number.isFinite(rateRatio)) return '0.00%';
+  return `${(rateRatio * 100).toFixed(2)}%`;
+}
+
+function computeGraduatedIncomeTax(taxableCentavos) {
+  const taxable = Math.max(0, Math.round(taxableCentavos));
+  for (const b of GRADUATED_BRACKETS) {
+    if (taxable <= b.max) {
+      const excess = Math.max(0, taxable - b.min);
+      const excessTax = Math.round((excess * b.ratePct) / 100);
+      return {
+        taxableCentavos: taxable,
+        incomeTaxCentavos: b.base + excessTax,
+        bracketLabel: b.label,
+        marginalRatePct: b.ratePct
+      };
+    }
+  }
+  return { taxableCentavos: taxable, incomeTaxCentavos: 0, bracketLabel: 'Up to ₱250k (0%)', marginalRatePct: 0 };
+}
+
+function inverseGraduatedIncomeTax(targetTaxCentavos) {
+  const target = Math.max(0, Math.round(targetTaxCentavos));
+  if (target <= 0) return EXEMPT_250K_CENTAVOS;
+  for (let i = 1; i < GRADUATED_BRACKETS.length; i++) {
+    const b = GRADUATED_BRACKETS[i];
+    const maxTaxInBracket = Number.isFinite(b.max)
+      ? b.base + Math.round(((b.max - b.min) * b.ratePct) / 100)
+      : Infinity;
+    if (target <= maxTaxInBracket) {
+      const excessNeeded = Math.round(((target - b.base) * 100) / b.ratePct);
+      return b.min + excessNeeded;
+    }
+  }
+  return 0;
+}
+
+function normalizeState(raw = {}) {
+  const grossCentavos = raw.grossCentavos !== undefined
+    ? clampCentavos(raw.grossCentavos, DEFAULT_GROSS_CENTAVOS)
+    : DEFAULT_GROSS_CENTAVOS;
+  const deductionMode = raw.deductionMode === 'itemized' ? 'itemized' : 'osd';
+  const expensesCentavos = clampCentavos(raw.expensesCentavos ?? 0, 0);
+  const taxpayerType = raw.taxpayerType === 'mixed' ? 'mixed' : 'pure';
+  const cwtCentavos = clampCentavos(raw.cwtCentavos ?? 0, 0);
+  const deductPtInItemized = raw.deductPtInItemized !== false;
+  return {
+    grossCentavos,
+    deductionMode,
+    expensesCentavos,
+    taxpayerType,
+    cwtCentavos,
+    deductPtInItemized
+  };
+}
+
+function evaluateComparison(rawInput = {}) {
+  const cfg = normalizeState(rawInput);
+  const gross = cfg.grossCentavos;
+  const eligible8Pct = gross <= VAT_THRESHOLD_CENTAVOS;
+  const vatThresholdUsedPct = VAT_THRESHOLD_CENTAVOS > 0 ? (gross / VAT_THRESHOLD_CENTAVOS) * 100 : 0;
+  const headroomCentavos = VAT_THRESHOLD_CENTAVOS - gross;
+
+  // Option A: 8% Flat Income Tax Rate (replaces both Income Tax & 3% Percentage Tax)
+  const flatExemptApplied = cfg.taxpayerType === 'pure' ? Math.min(gross, EXEMPT_250K_CENTAVOS) : 0;
+  const flatTaxableBase = Math.max(0, gross - flatExemptApplied);
+  const flatIncomeTax = eligible8Pct ? Math.round((flatTaxableBase * 8) / 100) : null;
+  const flatTotalTax = eligible8Pct ? flatIncomeTax : null;
+  const flatNetDueAfterCwt = eligible8Pct ? Math.max(0, flatTotalTax - cfg.cwtCentavos) : null;
+  const flatCwtExcess = eligible8Pct ? Math.max(0, cfg.cwtCentavos - flatTotalTax) : 0;
+  const flatNetTakeHome = eligible8Pct ? gross - flatTotalTax : null;
+  const flatEffectiveRate = eligible8Pct && gross > 0 ? flatTotalTax / gross : 0;
+
+  // Option B: Graduated Income Tax + 3% Percentage Tax (if <= PHP 3M; else VAT regime)
+  const percentageTax = eligible8Pct ? Math.round((gross * 3) / 100) : 0;
+  let deductionCentavos = 0;
+  let osdCentavos = 0;
+  let itemizedOpexCentavos = 0;
+  let deductiblePtCentavos = 0;
+
+  if (cfg.deductionMode === 'osd') {
+    osdCentavos = Math.round((gross * 40) / 100);
+    deductionCentavos = osdCentavos;
+  } else {
+    itemizedOpexCentavos = Math.min(gross, cfg.expensesCentavos);
+    deductiblePtCentavos = eligible8Pct && cfg.deductPtInItemized
+      ? Math.min(Math.max(0, gross - itemizedOpexCentavos), percentageTax)
+      : 0;
+    deductionCentavos = Math.min(gross, itemizedOpexCentavos + deductiblePtCentavos);
+  }
+
+  const gradTaxableIncome = Math.max(0, gross - deductionCentavos);
+  const gradCalc = computeGraduatedIncomeTax(gradTaxableIncome);
+  const gradIncomeTax = gradCalc.incomeTaxCentavos;
+  const gradTotalTax = gradIncomeTax + percentageTax;
+  const gradNetDueAfterCwt = Math.max(0, gradTotalTax - cfg.cwtCentavos);
+  const gradCwtExcess = Math.max(0, cfg.cwtCentavos - gradTotalTax);
+  const gradNetTakeHome = gross - gradTotalTax;
+  const gradEffectiveRate = gross > 0 ? gradTotalTax / gross : 0;
+
+  // Winner & savings comparison
+  let winner = 'graduated';
+  let savingsCentavos = 0;
+  if (!eligible8Pct) {
+    winner = 'vat-required';
+    savingsCentavos = 0;
+  } else if (flatTotalTax < gradTotalTax) {
+    winner = '8pct';
+    savingsCentavos = gradTotalTax - flatTotalTax;
+  } else if (gradTotalTax < flatTotalTax) {
+    winner = 'graduated';
+    savingsCentavos = flatTotalTax - gradTotalTax;
+  } else {
+    winner = 'tie';
+    savingsCentavos = 0;
+  }
+
+  // Exact break-even documented expenses needed for Graduated + 3% PT to match 8% Flat
+  let breakEvenExpensesCentavos = null;
+  let breakEvenExpensesPct = null;
+  if (eligible8Pct && gross > 0) {
+    if (flatTotalTax <= percentageTax) {
+      // Even at 0 income tax, 3% PT already meets or exceeds 8% tax
+      breakEvenExpensesCentavos = null;
+    } else {
+      const targetGradIncomeTax = flatTotalTax - percentageTax;
+      const maxTaxableForTie = inverseGraduatedIncomeTax(targetGradIncomeTax);
+      const neededTotalDeduction = Math.max(0, gross - maxTaxableForTie);
+      const neededOpex = cfg.deductPtInItemized
+        ? Math.max(0, neededTotalDeduction - percentageTax)
+        : neededTotalDeduction;
+      if (neededOpex <= gross) {
+        breakEvenExpensesCentavos = neededOpex;
+        breakEvenExpensesPct = (neededOpex / gross) * 100;
+      }
+    }
+  }
+
+  return {
+    config: cfg,
+    eligible8Pct,
+    vatThresholdCentavos: VAT_THRESHOLD_CENTAVOS,
+    vatThresholdUsedPct,
+    headroomCentavos,
+    flat: {
+      eligible: eligible8Pct,
+      exemptAppliedCentavos: flatExemptApplied,
+      taxableBaseCentavos: flatTaxableBase,
+      incomeTaxCentavos: flatIncomeTax,
+      percentageTaxCentavos: 0,
+      totalTaxCentavos: flatTotalTax,
+      netDueAfterCwtCentavos: flatNetDueAfterCwt,
+      cwtExcessCentavos: flatCwtExcess,
+      netTakeHomeCentavos: flatNetTakeHome,
+      effectiveRate: flatEffectiveRate
+    },
+    graduated: {
+      deductionMode: cfg.deductionMode,
+      osdCentavos,
+      itemizedOpexCentavos,
+      deductiblePtCentavos,
+      deductionCentavos,
+      taxableIncomeCentavos: gradTaxableIncome,
+      bracketLabel: gradCalc.bracketLabel,
+      marginalRatePct: gradCalc.marginalRatePct,
+      incomeTaxCentavos: gradIncomeTax,
+      percentageTaxCentavos: percentageTax,
+      totalTaxCentavos: gradTotalTax,
+      netDueAfterCwtCentavos: gradNetDueAfterCwt,
+      cwtExcessCentavos: gradCwtExcess,
+      netTakeHomeCentavos: gradNetTakeHome,
+      effectiveRate: gradEffectiveRate
+    },
+    winner,
+    savingsCentavos,
+    breakEvenExpensesCentavos,
+    breakEvenExpensesPct
+  };
+}
+
+function encodeShareHash(state) {
+  const cfg = normalizeState(state);
+  const params = new URLSearchParams();
+  params.set('g', String(Math.round(cfg.grossCentavos / 100)));
+  if (cfg.deductionMode !== 'osd') params.set('m', cfg.deductionMode);
+  if (cfg.deductionMode === 'itemized' && cfg.expensesCentavos > 0) {
+    params.set('e', String(Math.round(cfg.expensesCentavos / 100)));
+  }
+  if (cfg.taxpayerType !== 'pure') params.set('t', cfg.taxpayerType);
+  if (cfg.cwtCentavos > 0) params.set('c', String(Math.round(cfg.cwtCentavos / 100)));
+  if (!cfg.deductPtInItemized) params.set('p', '0');
+  return '#' + params.toString();
+}
+
+function decodeShareHash(hashStr) {
+  const raw = String(hashStr || '').replace(/^#/, '');
+  if (!raw) return null;
+  const params = new URLSearchParams(raw);
+  if (!params.has('g')) return null;
+  const grossPhp = Number(params.get('g'));
+  if (!Number.isFinite(grossPhp) || grossPhp < 0) return null;
+  return normalizeState({
+    grossCentavos: Math.round(grossPhp * 100),
+    deductionMode: params.get('m') === 'itemized' ? 'itemized' : 'osd',
+    expensesCentavos: Math.round(Math.max(0, Number(params.get('e') || 0)) * 100),
+    taxpayerType: params.get('t') === 'mixed' ? 'mixed' : 'pure',
+    cwtCentavos: Math.round(Math.max(0, Number(params.get('c') || 0)) * 100),
+    deductPtInItemized: params.get('p') !== '0'
+  });
+}
+
+const calcExports = {
+  LAW_META,
+  VAT_THRESHOLD_CENTAVOS,
+  EXEMPT_250K_CENTAVOS,
+  MAX_AMOUNT_CENTAVOS,
+  DEFAULT_GROSS_CENTAVOS,
+  GRADUATED_BRACKETS,
+  parseIsoDateUtc,
+  isLawReviewDue,
+  daysUntilReviewDue,
+  parsePhpToCentavos,
+  clampCentavos,
+  formatPhp,
+  formatPct,
+  computeGraduatedIncomeTax,
+  inverseGraduatedIncomeTax,
+  normalizeState,
+  evaluateComparison,
+  encodeShareHash,
+  decodeShareHash
+};
+
+if (typeof module !== 'undefined' && typeof document === 'undefined') {
+  module.exports = calcExports;
+} else if (typeof window !== 'undefined') {
+  window.__phBirCalc = calcExports;
+}
+</script>
+<script>
+'use strict';
+
+(() => {
+  const STORAGE_KEY = 'ph-bir-8pct.state.v1';
+  const calc = window.__phBirCalc;
+  const el = id => document.getElementById(id);
+
+  const fatalBanner = el('fatalBanner');
+  function showFatal() {
+    if (fatalBanner) fatalBanner.hidden = false;
+  }
+  window.addEventListener('error', showFatal);
+  window.addEventListener('unhandledrejection', showFatal);
+
+  function loadInitialState() {
+    const fromHash = calc.decodeShareHash(location.hash);
+    if (fromHash) return fromHash;
+    try {
+      const raw = localStorage.getItem('archive:ph-bir-8pct:v001:' + STORAGE_KEY);
+      if (!raw) return calc.normalizeState();
+      return calc.normalizeState(JSON.parse(raw));
+    } catch {
+      return calc.normalizeState();
+    }
+  }
+
+  function saveState(st) {
+    try {
+      localStorage.setItem('archive:ph-bir-8pct:v001:' + STORAGE_KEY, JSON.stringify(st));
+    } catch { /* ignore storage quota or private mode restrictions */ }
+  }
+
+  const fromHashInit = calc.decodeShareHash(location.hash);
+  let state = loadInitialState();
+  if (fromHashInit && (state.taxpayerType === 'mixed' || state.cwtCentavos > 0)) {
+    const advEl = el('advancedOptions');
+    if (advEl) advEl.open = true;
+  }
+  let activeTab = 'compare';
+  let toastTimer = 0;
+  let undoHandler = null;
+
+  const toast = el('toast');
+  const toastText = el('toastText');
+  const toastUndo = el('toastUndo');
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    undoHandler = null;
+    if (toast) {
+      toast.classList.remove('show', 'has-action');
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+    }
+    if (toastUndo) toastUndo.hidden = true;
+  }
+
+  function showToast(msg, options = {}) {
+    if (!toast || !toastText) return;
+    const durationMs = options.durationMs ?? (options.onUndo ? 4500 : 1800);
+    clearTimeout(toastTimer);
+    undoHandler = typeof options.onUndo === 'function' ? options.onUndo : null;
+    toastText.textContent = String(msg ?? '');
+    if (toastUndo) toastUndo.hidden = !undoHandler;
+    toast.classList.toggle('has-action', Boolean(undoHandler));
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(hideToast, durationMs);
+  }
+
+  toastUndo?.addEventListener('click', () => {
+    if (!undoHandler) return;
+    const fn = undoHandler;
+    hideToast();
+    fn();
+  });
+
+  el('fatalRecoverBtn')?.addEventListener('click', () => {
+    try { localStorage.removeItem('archive:ph-bir-8pct:v001:' + STORAGE_KEY); } catch {}
+    state = calc.normalizeState();
+    syncInputs();
+    render();
+    if (fatalBanner) fatalBanner.hidden = true;
+  });
+
+  // Version & single-language [en] initialization (R127)
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+  const versionEl = el('version');
+  if (versionEl && typeof RELEASE === 'string') versionEl.textContent = RELEASE;
+  const activeVersionEl = el('activeVersion');
+  if (activeVersionEl && typeof RELEASE === 'string') activeVersionEl.textContent = RELEASE;
+
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : 'v001';
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=ph-bir-8pct&v=' + encodeURIComponent(ver) + '&lang=en');
+  }
+
+  const dict = messages.en;
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(dict, key)) node.textContent = dict[key];
+  }
+
+  // R130: Check LAW_META.reviewDue and show discreet yellow banner when overdue (keep calculator open)
+  const reviewBanner = el('lawReviewBanner');
+  const reviewText = el('lawReviewText');
+  if (reviewBanner && reviewText && calc.isLawReviewDue(calc.LAW_META)) {
+    reviewText.textContent = dict.lawReviewWarn.replace('{due}', calc.LAW_META.reviewDue);
+    reviewBanner.hidden = false;
+  }
+
+  // Help dialog & keyboard shortcut
+  const dialog = document.querySelector('dialog');
+  el('help')?.addEventListener('click', () => dialog?.showModal());
+  document.addEventListener('keydown', e => {
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const tag = document.activeElement?.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && dialog && !dialog.open) {
+        e.preventDefault();
+        dialog.showModal();
+      }
+    }
+  });
+
+  // Safe update guard for site.js
+  window.isSafeToReload = () => {
+    const tag = document.activeElement?.tagName;
+    return tag !== 'INPUT' && tag !== 'TEXTAREA';
+  };
+
+  // Mobile 2-tab switching (Compare shows panelCompare + panelVerdict; Details shows panelDetails)
+  function setTab(tab) {
+    activeTab = tab === 'details' ? 'details' : 'compare';
+    const isCompare = activeTab === 'compare';
+    el('tabCompare')?.setAttribute('aria-selected', isCompare ? 'true' : 'false');
+    el('tabDetails')?.setAttribute('aria-selected', isCompare ? 'false' : 'true');
+    el('panelCompare')?.classList.toggle('is-active', isCompare);
+    el('panelVerdict')?.classList.toggle('is-active', isCompare);
+    el('panelDetails')?.classList.toggle('is-active', !isCompare);
+    el('panelForms')?.classList.toggle('is-active', !isCompare);
+  }
+  el('tabCompare')?.addEventListener('click', () => setTab('compare'));
+  el('tabDetails')?.addEventListener('click', () => setTab('details'));
+
+  function formatInputPlain(centavos) {
+    if (!centavos) return '';
+    const pesos = centavos / 100;
+    const hasCentavos = centavos % 100 !== 0;
+    return new Intl.NumberFormat('en-PH', {
+      minimumFractionDigits: hasCentavos ? 2 : 0,
+      maximumFractionDigits: 2
+    }).format(pesos);
+  }
+
+  function syncInputs() {
+    const grossEl = el('grossInput');
+    if (grossEl) grossEl.value = formatInputPlain(state.grossCentavos) || '0';
+    const expEl = el('expensesInput');
+    if (expEl) expEl.value = formatInputPlain(state.expensesCentavos);
+    const cwtEl = el('cwtInput');
+    if (cwtEl) cwtEl.value = formatInputPlain(state.cwtCentavos);
+    const ptCheck = el('deductPtCheck');
+    if (ptCheck) ptCheck.checked = state.deductPtInItemized;
+  }
+
+  // Input listeners
+  el('grossInput')?.addEventListener('input', e => {
+    state.grossCentavos = calc.parsePhpToCentavos(e.target.value);
+    saveState(state);
+    render();
+  });
+  el('grossInput')?.addEventListener('blur', e => {
+    e.target.value = formatInputPlain(state.grossCentavos) || '0';
+  });
+
+  el('expensesInput')?.addEventListener('input', e => {
+    state.expensesCentavos = calc.parsePhpToCentavos(e.target.value);
+    saveState(state);
+    render();
+  });
+  el('expensesInput')?.addEventListener('blur', e => {
+    e.target.value = formatInputPlain(state.expensesCentavos);
+  });
+
+  el('cwtInput')?.addEventListener('input', e => {
+    state.cwtCentavos = calc.parsePhpToCentavos(e.target.value);
+    saveState(state);
+    render();
+  });
+  el('cwtInput')?.addEventListener('blur', e => {
+    e.target.value = formatInputPlain(state.cwtCentavos);
+  });
+
+  el('deductPtCheck')?.addEventListener('change', e => {
+    state.deductPtInItemized = Boolean(e.target.checked);
+    saveState(state);
+    render();
+  });
+
+  for (const btn of document.querySelectorAll('.preset-btn')) {
+    btn.addEventListener('click', () => {
+      const php = Number(btn.dataset.preset || 0);
+      state.grossCentavos = calc.clampCentavos(php * 100);
+      saveState(state);
+      syncInputs();
+      render();
+    });
+  }
+
+  el('modeOsdBtn')?.addEventListener('click', () => {
+    state.deductionMode = 'osd';
+    saveState(state);
+    render();
+  });
+  el('modeItemizedBtn')?.addEventListener('click', () => {
+    state.deductionMode = 'itemized';
+    saveState(state);
+    render();
+  });
+
+  el('typePureBtn')?.addEventListener('click', () => {
+    state.taxpayerType = 'pure';
+    saveState(state);
+    render();
+  });
+  el('typeMixedBtn')?.addEventListener('click', () => {
+    state.taxpayerType = 'mixed';
+    saveState(state);
+    render();
+  });
+
+  el('sampleBtn')?.addEventListener('click', () => {
+    const prev = calc.normalizeState(state);
+    state = calc.normalizeState({
+      grossCentavos: calc.DEFAULT_GROSS_CENTAVOS,
+      deductionMode: 'osd',
+      expensesCentavos: 0,
+      taxpayerType: 'pure',
+      cwtCentavos: 0
+    });
+    saveState(state);
+    syncInputs();
+    render();
+    showToast(dict.sampleLoaded, {
+      onUndo: () => {
+        state = prev;
+        saveState(state);
+        syncInputs();
+        render();
+        showToast(dict.restored);
+      }
+    });
+  });
+
+  el('resetBtn')?.addEventListener('click', () => {
+    const prev = calc.normalizeState(state);
+    state = calc.normalizeState({
+      grossCentavos: 0,
+      deductionMode: 'osd',
+      expensesCentavos: 0,
+      taxpayerType: 'pure',
+      cwtCentavos: 0
+    });
+    saveState(state);
+    syncInputs();
+    render();
+    showToast(dict.resetDone, {
+      onUndo: () => {
+        state = prev;
+        saveState(state);
+        syncInputs();
+        render();
+        showToast(dict.restored);
+      }
+    });
+  });
+
+  // Clipboard helper with R189 execCommand('copy') fallback for file:// offline HTML
+  async function copyTextWithFallback(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch { /* fall back to execCommand */ }
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function buildPlainSummary(res) {
+    const grossStr = calc.formatPhp(res.config.grossCentavos);
+    const gradStr = calc.formatPhp(res.graduated.totalTaxCentavos);
+    const basis = res.config.deductionMode === 'osd' ? '40% OSD' : 'Itemized';
+    if (!res.eligible8Pct) {
+      return `PH BIR Tax Comparison (Gross ${grossStr}): Exceeds ₱3M VAT cap — 8% ineligible; Graduated (${basis}) Income Tax = ${gradStr}.`;
+    }
+    const flatStr = calc.formatPhp(res.flat.totalTaxCentavos);
+    const verdict = res.winner === '8pct'
+      ? `8% Flat saves ${calc.formatPhp(res.savingsCentavos)}/yr`
+      : res.winner === 'graduated'
+        ? `Graduated + 3% PT saves ${calc.formatPhp(res.savingsCentavos)}/yr`
+        : 'Tie';
+    return `PH BIR Tax Comparison (Gross ${grossStr}): 8% Flat = ${flatStr} vs Graduated (${basis}) + 3% PT = ${gradStr} -> ${verdict}.`;
+  }
+
+  el('shareBtn')?.addEventListener('click', async () => {
+    const res = calc.evaluateComparison(state);
+    const summary = buildPlainSummary(res);
+    const baseUrl = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/ph-bir-8pct/'
+      : location.origin + location.pathname;
+    const shareUrl = baseUrl + calc.encodeShareHash(state);
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: dict.appTitle, text: summary, url: shareUrl });
+        showToast(dict.shareCopied);
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    const ok = await copyTextWithFallback(`${summary}\n${shareUrl}`);
+    showToast(ok ? dict.shareCopied : dict.shareFailed);
+  });
+
+  el('copyBtn')?.addEventListener('click', async () => {
+    const res = calc.evaluateComparison(state);
+    const ok = await copyTextWithFallback(buildPlainSummary(res));
+    showToast(ok ? dict.copiedToast : dict.shareFailed);
+  });
+
+  el('printBtn')?.addEventListener('click', () => {
+    if (typeof window.print === 'function') {
+      try { window.print(); } catch {}
+    }
+  });
+
+  function makeRow(label, flatVal, gradVal, isTotal = false) {
+    const tr = document.createElement('tr');
+    if (isTotal) tr.className = 'is-total';
+    const th = document.createElement('td');
+    th.textContent = label;
+    const td1 = document.createElement('td');
+    td1.className = 'num';
+    td1.dir = 'ltr';
+    td1.textContent = flatVal;
+    const td2 = document.createElement('td');
+    td2.className = 'num';
+    td2.dir = 'ltr';
+    td2.textContent = gradVal;
+    tr.append(th, td1, td2);
+    return tr;
+  }
+
+  function render() {
+    const res = calc.evaluateComparison(state);
+    const cfg = res.config;
+
+    // Input controls state
+    el('modeOsdBtn')?.setAttribute('aria-pressed', cfg.deductionMode === 'osd' ? 'true' : 'false');
+    el('modeItemizedBtn')?.setAttribute('aria-pressed', cfg.deductionMode === 'itemized' ? 'true' : 'false');
+    el('itemizedBox').hidden = cfg.deductionMode !== 'itemized';
+    el('typePureBtn')?.setAttribute('aria-pressed', cfg.taxpayerType === 'pure' ? 'true' : 'false');
+    el('typeMixedBtn')?.setAttribute('aria-pressed', cfg.taxpayerType === 'mixed' ? 'true' : 'false');
+
+    for (const btn of document.querySelectorAll('.preset-btn')) {
+      const val = Number(btn.dataset.preset || 0) * 100;
+      btn.classList.toggle('is-active', cfg.grossCentavos === val);
+    }
+
+    // Verdict card
+    el('grossEcho').textContent = `Gross: ${calc.formatPhp(cfg.grossCentavos)}`;
+    const tagEl = el('verdictTag');
+    const mainEl = el('verdictMain');
+    const breakEl = el('breakEvenNote');
+    const cardFlat = el('cardFlat');
+    const cardGrad = el('cardGrad');
+
+    tagEl.classList.remove('is-grad', 'is-warn');
+    cardFlat.classList.remove('is-winner', 'is-ineligible');
+    cardGrad.classList.remove('is-winner');
+
+    if (res.winner === 'vat-required') {
+      tagEl.textContent = dict.verdictTagVat;
+      tagEl.classList.add('is-warn');
+      mainEl.textContent = dict.verdictVatText;
+      breakEl.textContent = '';
+      cardFlat.classList.add('is-ineligible');
+      cardGrad.classList.add('is-winner');
+    } else if (res.winner === '8pct') {
+      tagEl.textContent = dict.verdictTag8;
+      const pct = cfg.grossCentavos > 0 ? calc.formatPct(res.savingsCentavos / cfg.grossCentavos) : '0.00%';
+      mainEl.textContent = dict.verdictSaveText
+        .replace('{amount}', calc.formatPhp(res.savingsCentavos))
+        .replace('{pct}', pct);
+      cardFlat.classList.add('is-winner');
+      if (res.breakEvenExpensesCentavos === null) {
+        breakEl.textContent = dict.breakEvenNever;
+      } else {
+        breakEl.textContent = dict.breakEvenNote
+          .replace('{amount}', calc.formatPhp(res.breakEvenExpensesCentavos))
+          .replace('{pct}', `${res.breakEvenExpensesPct.toFixed(1)}%`);
+      }
+    } else if (res.winner === 'graduated') {
+      tagEl.textContent = dict.verdictTagGrad;
+      tagEl.classList.add('is-grad');
+      const pct = cfg.grossCentavos > 0 ? calc.formatPct(res.savingsCentavos / cfg.grossCentavos) : '0.00%';
+      mainEl.textContent = dict.verdictSaveText
+        .replace('{amount}', calc.formatPhp(res.savingsCentavos))
+        .replace('{pct}', pct);
+      cardGrad.classList.add('is-winner');
+      breakEl.textContent = dict.breakEvenGradAhead;
+    } else {
+      tagEl.textContent = dict.verdictTagTie;
+      mainEl.textContent = dict.verdictTieText.replace('{amount}', calc.formatPhp(res.flat.totalTaxCentavos));
+      breakEl.textContent = '';
+    }
+
+    // Comparison cards
+    if (res.eligible8Pct) {
+      el('flatTotalTax').textContent = calc.formatPhp(res.flat.totalTaxCentavos);
+      el('flatEffRate').textContent = calc.formatPct(res.flat.effectiveRate);
+      el('flatNetKeep').textContent = calc.formatPhp(res.flat.netTakeHomeCentavos);
+    } else {
+      el('flatTotalTax').textContent = dict.ineligibleLabel;
+      el('flatEffRate').textContent = '—';
+      el('flatNetKeep').textContent = '—';
+    }
+
+    el('cardGradSub').textContent = !res.eligible8Pct
+      ? dict.cardGradSubVat
+      : cfg.deductionMode === 'osd'
+        ? dict.cardGradSubOsd
+        : dict.cardGradSubItemized;
+    el('gradTotalTax').textContent = calc.formatPhp(res.graduated.totalTaxCentavos);
+    el('gradEffRate').textContent = calc.formatPct(res.graduated.effectiveRate);
+    el('gradNetKeep').textContent = calc.formatPhp(res.graduated.netTakeHomeCentavos);
+
+    // Line-by-line breakdown table
+    el('bracketPill').textContent = res.graduated.bracketLabel;
+    const tbody = el('breakdownBody');
+    const rows = [
+      makeRow(dict.tblGross, calc.formatPhp(cfg.grossCentavos), calc.formatPhp(cfg.grossCentavos)),
+      makeRow(
+        dict.tblExempt,
+        res.eligible8Pct ? `-${calc.formatPhp(res.flat.exemptAppliedCentavos)}` : '—',
+        '—'
+      ),
+      makeRow(
+        dict.tblDeduction,
+        '—',
+        `-${calc.formatPhp(res.graduated.deductionCentavos)}`
+      ),
+      makeRow(
+        dict.tblTaxable,
+        res.eligible8Pct ? calc.formatPhp(res.flat.taxableBaseCentavos) : '—',
+        calc.formatPhp(res.graduated.taxableIncomeCentavos)
+      ),
+      makeRow(
+        dict.tblIncomeTax,
+        res.eligible8Pct ? calc.formatPhp(res.flat.incomeTaxCentavos) : dict.ineligibleLabel,
+        calc.formatPhp(res.graduated.incomeTaxCentavos)
+      ),
+      makeRow(
+        dict.tblPctTax,
+        res.eligible8Pct ? calc.formatPhp(0) : '—',
+        res.eligible8Pct ? calc.formatPhp(res.graduated.percentageTaxCentavos) : '12% VAT regime'
+      ),
+      makeRow(
+        dict.tblTotalTax,
+        res.eligible8Pct ? calc.formatPhp(res.flat.totalTaxCentavos) : dict.ineligibleLabel,
+        calc.formatPhp(res.graduated.totalTaxCentavos),
+        true
+      )
+    ];
+    if (cfg.cwtCentavos > 0) {
+      rows.push(
+        makeRow(
+          dict.tblCwt,
+          res.eligible8Pct ? `-${calc.formatPhp(cfg.cwtCentavos)}` : '—',
+          `-${calc.formatPhp(cfg.cwtCentavos)}`
+        ),
+        makeRow(
+          dict.tblCashDue,
+          res.eligible8Pct ? calc.formatPhp(res.flat.netDueAfterCwtCentavos) : '—',
+          calc.formatPhp(res.graduated.netDueAfterCwtCentavos),
+          true
+        )
+      );
+    }
+    rows.push(
+      makeRow(
+        dict.tblNetKeep,
+        res.eligible8Pct ? calc.formatPhp(res.flat.netTakeHomeCentavos) : '—',
+        calc.formatPhp(res.graduated.netTakeHomeCentavos)
+      )
+    );
+    tbody.replaceChildren(...rows);
+
+    // PHP 3M VAT threshold meter
+    const usedPct = Math.min(100, res.vatThresholdUsedPct);
+    el('thresholdMeta').textContent = `${res.vatThresholdUsedPct.toFixed(1)}% of ₱3,000,000`;
+    const bar = el('thresholdBar');
+    bar.style.width = `${usedPct.toFixed(1)}%`;
+    bar.classList.toggle('is-near', res.eligible8Pct && res.vatThresholdUsedPct >= 80);
+    bar.classList.toggle('is-over', !res.eligible8Pct);
+
+    const hintEl = el('thresholdHint');
+    hintEl.classList.toggle('is-over', !res.eligible8Pct);
+    if (res.eligible8Pct) {
+      hintEl.textContent = dict.thresholdHeadroom.replace('{amount}', calc.formatPhp(res.headroomCentavos));
+    } else {
+      hintEl.textContent = dict.thresholdExceeded.replace('{amount}', calc.formatPhp(Math.abs(res.headroomCentavos)));
+    }
+  }
+
+  syncInputs();
+  render();
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'ph-bir-8pct-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
